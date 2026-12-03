@@ -1,0 +1,21 @@
+# NYU Torch ImageNet overlays mounted read-only inside Singularity.
+name: ImageNet_256px_Torch_Overlay
+num_classes: 1000
+
+target: patch_flow.imagenet_overlay.ImageNetOverlayDataModule
+params:
+  batch_size: 32
+  val_batch_size: 32
+  num_workers: 8
+  train:
+    target: patch_flow.imagenet_overlay.ImageNetFolderDataset
+    params:
+      root: ${oc.env:IMAGENET_TRAIN_DIR}
+      train: true
+      image_size: 256
+  validation:
+    target: patch_flow.imagenet_overlay.ImageNetFolderDataset
+    params:
+      root: ${oc.env:IMAGENET_VAL_DIR}
+      train: false
+      image_size: 256

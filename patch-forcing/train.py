@@ -18,6 +18,7 @@ from jutils import instantiate_from_config
 from jutils import count_parameters, exists
 import patch_flow  # dummy to add omegaconf resolver
 from patch_flow.dataloader import CUDAPrefetchIterator
+from patch_flow.loader_utils import repeat_batches
 
 from accelerate import Accelerator
 from accelerate.utils import DistributedDataParallelKwargs
@@ -310,13 +311,13 @@ def main(cfg: DictConfig):
     use_cuda_prefetch = bool(cfg.get("cuda_prefetch", False)) and device.type == "cuda"
     train_iterable = (
         CUDAPrefetchIterator(
-            iterator=iter(train_loader),
+            iterator=iter(repeat_batches(train_loader)),
             device=device,
             enabled=True,
             prefetch_factor=cfg.get("cuda_prefetch_factor", 2),
         )
         if use_cuda_prefetch
-        else train_loader
+        else repeat_batches(train_loader)
     )
 
     # Loop
@@ -405,6 +406,7 @@ def main(cfg: DictConfig):
         # Checkpoint            #
         # ===================== #
         if global_step % cfg.checkpoint_params.every_n_train_steps == 0 and global_step > 0:
+            checkpoint_start = time.perf_counter()
             accelerator.wait_for_everyone()
             if is_rank0:
                 fn = os.path.join(ckpt_dir, f"step{global_step:06d}.ckpt")
@@ -436,11 +438,16 @@ def main(cfg: DictConfig):
                     print(f"Failed to update symlink for last.ckpt: {e}")
                 lightning_module.train()
             accelerator.wait_for_everyone()
+            if is_rank0:
+                checkpoint_elapsed = time.perf_counter() - checkpoint_start
+                logger.add_scalar("checkpoint/elapsed_seconds", checkpoint_elapsed, global_step=global_step)
+                accelerator.print(f"Checkpoint {global_step} elapsed {checkpoint_elapsed:.1f}s")
 
         # ===================== #
         # Validation            #
         # ===================== #
         if global_step % cfg.train_params.val_check_interval == 0 and global_step > 0:
+            validation_start = time.perf_counter()
 
             module.eval()
             n_val_steps = cfg.train_params.limit_val_batches
@@ -462,9 +469,24 @@ def main(cfg: DictConfig):
                 sample_module.on_validation_epoch_end()
 
             accelerator.wait_for_everyone()
+            if is_rank0:
+                validation_elapsed = time.perf_counter() - validation_start
+                logger.add_scalar("val/elapsed_seconds", validation_elapsed, global_step=global_step)
+                accelerator.print(f"Validation {global_step} elapsed {validation_elapsed:.1f}s")
             module.train()
 
     accelerator.wait_for_everyone()
+    if device.type == "cuda" and is_rank0:
+        peak_allocated = torch.cuda.max_memory_allocated(device) / 2**30
+        peak_reserved = torch.cuda.max_memory_reserved(device) / 2**30
+        logger.add_scalar("train/peak_cuda_allocated_gb", peak_allocated, global_step=global_step)
+        logger.add_scalar("train/peak_cuda_reserved_gb", peak_reserved, global_step=global_step)
+        accelerator.print(
+            f"Peak CUDA memory: allocated={peak_allocated:.2f} GiB, reserved={peak_reserved:.2f} GiB"
+        )
+    if is_rank0:
+        logger.flush()
+        logger.close()
     accelerator.end_training()
 
 

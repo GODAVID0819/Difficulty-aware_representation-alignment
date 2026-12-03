@@ -1,0 +1,4 @@
+name: FrozenDiffusersVAE
+target: patch_flow.first_stage.FrozenDiffusersVAE
+params:
+  model_name: stabilityai/sd-vae-ft-ema

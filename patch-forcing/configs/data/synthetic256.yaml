@@ -1,0 +1,22 @@
+# Exercise model, VAE, teacher, validation, and logging without ImageNet access.
+name: Synthetic_256_Smoke_Only
+num_classes: 1000
+target: patch_flow.dataloader.DataModuleFromConfig
+params:
+  batch_size: 2
+  val_batch_size: 2
+  num_workers: 0
+  train:
+    target: patch_flow.synthetic_data.SyntheticImageDataset
+    params:
+      num_samples: 32
+      image_size: 256
+      num_classes: 1000
+      seed: 17
+  validation:
+    target: patch_flow.synthetic_data.SyntheticImageDataset
+    params:
+      num_samples: 4
+      image_size: 256
+      num_classes: 1000
+      seed: 10017

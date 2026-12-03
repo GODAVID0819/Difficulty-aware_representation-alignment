@@ -14,6 +14,7 @@ from jutils import exists, freeze, default
 from patch_flow.log_utils import log_images
 from patch_flow.metrics import ImageMetricTracker
 from patch_flow.diagonal_gaussian import DiagonalGaussian
+from patch_flow.difficulty import difficulty_error_correlation
 from torchmetrics.aggregation import CatMetric
 
 
@@ -231,6 +232,7 @@ class LatentPatchForcingTrainer(LatentFlowTrainer):
     def __init__(self, *args, uncertainty_weight: float = 0.01, **kwargs):
         super().__init__(*args, **kwargs)
         self.uncertainty_weight = uncertainty_weight
+        self._difficulty_correlations = {25: [], 50: [], 75: []}
         assert (
             hasattr(self.model, "predict_uncertainty") and self.model.predict_uncertainty
         ), "Model should be PatchForcingDiT with predict_uncertainty=True."
@@ -258,3 +260,41 @@ class LatentPatchForcingTrainer(LatentFlowTrainer):
         loss_dict = {"flow_loss": fm_loss, "sigma_loss": sigma_loss}
 
         return loss, loss_dict
+
+    @torch.no_grad()
+    def validation_step(self, batch, batch_idx):
+        super().validation_step(batch, batch_idx)
+
+        latent = batch.get("latent")
+        if latent is None:
+            latent = self.encode(batch["image"])
+        patch_size = self.flow.patch_size[0]
+        if self.flow.patch_size != (patch_size, patch_size):
+            raise ValueError("Difficulty validation requires square patches")
+        b, _, h, w = latent.shape
+        patches = (h // patch_size) * (w // patch_size)
+        level = (0.25, 0.50, 0.75)[batch_idx % 3]
+        t = torch.full((b, patches), level, device=latent.device, dtype=latent.dtype)
+        xt, ut, t = self.flow.get_interpolants(x1=latent, t=t)
+        sample_model = self.ema_model if exists(self.ema_model) else self.model
+        vt, logvar = sample_model(x=xt, t=t, y=batch.get("label"), return_uncertainty=True)
+        correlation = difficulty_error_correlation(vt, ut, logvar, patch_size)
+        self._difficulty_correlations[int(level * 100)].append(correlation.detach())
+
+    def on_validation_epoch_end(self):
+        for level, values in self._difficulty_correlations.items():
+            if not values:
+                continue
+            total = torch.stack(values).sum()
+            count = torch.tensor(len(values), device=total.device, dtype=total.dtype)
+            if torch.distributed.is_available() and torch.distributed.is_initialized():
+                torch.distributed.all_reduce(total)
+                torch.distributed.all_reduce(count)
+            mean = total / count
+            tag = f"val/difficulty_pearson_t{level}"
+            if self._trainer is None:
+                self.logger.add_scalar(tag, mean.item(), global_step=self.global_step)
+            else:
+                self.log(tag, mean, sync_dist=False)
+            values.clear()
+        super().on_validation_epoch_end()

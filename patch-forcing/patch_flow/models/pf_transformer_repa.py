@@ -32,6 +32,8 @@ def build_mlp(in_dim, hidden_dim, out_dim):
 class REPAPatchForcingDiT(PatchForcingDiT):
     def __init__(self, *args, hidden_size=1152, z_dim=768, encoder_depth=8, projector_dim=2048, **kwargs):
         super().__init__(*args, hidden_size=hidden_size, **kwargs)
+        if not 1 <= encoder_depth <= len(self.blocks):
+            raise ValueError(f"encoder_depth must be between 1 and {len(self.blocks)}")
         self.encoder_depth = encoder_depth
         self.projector = build_mlp(hidden_size, projector_dim, z_dim)
         self.initialize_weights()
@@ -66,7 +68,7 @@ class REPAPatchForcingDiT(PatchForcingDiT):
         N, T, D = x.shape
         for i, block in enumerate(self.blocks):
             x = block(x, cond)  # (N, T, D)
-            if (i + 1) == self.encoder_depth:
+            if return_z and (i + 1) == self.encoder_depth:
                 z = self.projector(x.reshape(-1, D)).reshape(N, T, -1)  # (N, T, z_dim)
 
         x = self.final_layer(x, cond)  # (N, T, patch_size ** 2 * out_channels)
@@ -81,6 +83,9 @@ class REPAPatchForcingDiT(PatchForcingDiT):
                 return x, logvar_theta, z
             if return_uncertainty:
                 return x, logvar_theta
+
+        if return_z:
+            return x, z
 
         if self.learn_sigma and not self.return_sigma:  # LEGACY
             x, _ = x.chunk(2, dim=1)
