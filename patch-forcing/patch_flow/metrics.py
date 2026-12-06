@@ -28,11 +28,12 @@ class ImageMetricTracker(nn.Module):
     def __call__(self, target, pred):
         """Assumes target and pred in [-1, 1] range"""
         bs = target.shape[0]
-        real_ims = un_normalize_ims(target)
-        fake_ims = un_normalize_ims(pred)
-
-        self.fid.update(real_ims, real=True)
-        self.fid.update(fake_ims, real=False)
+        # Keep generator inference in BF16, but never autocast Inception/FID.
+        with torch.autocast(device_type=target.device.type, enabled=False):
+            real_ims = un_normalize_ims(target.float())
+            fake_ims = un_normalize_ims(pred.float())
+            self.fid.update(real_ims, real=True)
+            self.fid.update(fake_ims, real=False)
 
         self.total_samples.update(bs)
 
@@ -43,9 +44,14 @@ class ImageMetricTracker(nn.Module):
     def aggregate(self):
         """Compute the final metrics (automatically synced across devices)"""
         n_total_samples = int(self.total_samples.compute())
+        with torch.autocast(device_type=self.total_samples.device.type, enabled=False):
+            fid = self.fid.compute()
+        if fid.dtype != torch.float32:
+            raise RuntimeError(f"Expected FP32 FID output, got {fid.dtype}")
         return {
-            f"fid-{n_total_samples}": self.fid.compute(),
+            f"fid-{n_total_samples}": fid,
             "n_metric_samples": n_total_samples,
+            "fid_fp32": 1,
         }
 
 

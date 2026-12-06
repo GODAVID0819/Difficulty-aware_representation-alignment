@@ -66,6 +66,7 @@ class LatentFlowTrainer(LightningModule):
         lr_scheduler_cfg: dict = None,
         # logging
         sample_kwargs: dict = None,
+        validation_visualization_samples: int = 20,
     ):
         super().__init__()
 
@@ -101,6 +102,9 @@ class LatentFlowTrainer(LightningModule):
 
         # visualization
         self.sample_kwargs = sample_kwargs or {}
+        if validation_visualization_samples < 1:
+            raise ValueError("validation_visualization_samples must be positive")
+        self.validation_visualization_samples = validation_visualization_samples
         self.generator = torch.Generator()
 
         # evaluation
@@ -187,13 +191,16 @@ class LatentFlowTrainer(LightningModule):
         self.metric_tracker(ims, samples)
 
         # save the images for visualization
-        if self.val_images is None:
+        saved_count = 0 if self.val_images is None else len(self.val_images["fake"])
+        take = min(bs, self.validation_visualization_samples - saved_count)
+        if take > 0:
             real_ims = un_normalize_ims(ims)
             fake_ims = un_normalize_ims(samples)
-            self.val_images = {
-                "real": real_ims[:20],
-                "fake": fake_ims[:20],
-            }
+            if self.val_images is None:
+                self.val_images = {"real": real_ims[:take], "fake": fake_ims[:take]}
+            else:
+                for key, values in (("real", real_ims), ("fake", fake_ims)):
+                    self.val_images[key] = torch.cat([self.val_images[key], values[:take]])
 
     def on_validation_epoch_end(self):
         # visualization

@@ -1,3 +1,6 @@
 hpc/logs/
 patch-forcing/logs/
 **/__pycache__/
+results/
+# Independent upstream checkout; pinned source is packaged via repa_upstream.json.
+repa-original/

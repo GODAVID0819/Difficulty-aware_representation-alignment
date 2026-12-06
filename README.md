@@ -123,6 +123,31 @@ hard:    0.5 × 选中64个 patch 损失之和 / 64
 - [便于复算的 CSV](docs/experiments/results.csv)
 - 上方曲线及固定生成样本均来自已下载的五万步结果导出。
 
-本次文档提交只发布 README 与精简结果附件。完整日志、源码快照、报告及训练代码的本地更新未包含在这次文档提交中；大权重与 ImageNet 数据也未放入 Git。
+本分支同时包含实验结果、训练实现、Burst 提交与报告脚本、回归测试。大权重、ImageNet 数据和原始运行日志不放入 Git。独立原始 REPA 通过锁定官方提交复现，不把嵌套克隆目录直接提交。
 
 完整本地结果保留于 `results/burst/screen-58714-final/`、`results/burst-extension-50000/final/` 和各组 `completed/` 目录；这些目录不随本次 push 发布。历史代码及运行说明可从仓库已有的 [patch-forcing](patch-forcing/) 和 [Torch 工作流记录](hpc/torch/README.md) 查看；本轮实验实际使用 **Burst** 课程账号 `csci_ga_2271-2026fa`、分区 `c12m85-a100-1`，每个任务1张 A100。
+
+
+## 复现训练代码
+
+训练实现与部署归档的逐文件校验记录见 [deployment.json](docs/experiments/deployment.json)。
+对应正在运行的数组60097，部署归档SHA256为
+`07d95a6f539b2642b397d68809603f4e58696d911a390b1d871c9a50439e101b`。
+本次发布另补上GPU载入checkpoint后的RNG状态转回CPU处理及回归测试；不修改模型、训练损失或当前运行作业。
+
+```bash
+# 在仓库根目录恢复独立官方REPA源码（锁定提交并检查工作树）。
+bash hpc/burst/setup_repa.sh
+
+# 使用已安装项目依赖的环境验证代码。
+python -m unittest discover -s patch-forcing/tests -v
+
+# 仅输出四组预算和实际命令，不提交作业。
+python hpc/burst/fourway.py --run-id review
+```
+
+- [四组实验协议、提交命令及续训说明](hpc/burst/FOURWAY.md)
+- [Burst 环境与历史实验记录](hpc/burst/README.md)
+- [原始 REPA 单卡适配入口](hpc/burst/repa_original.py)
+
+当前提交脚本保留已验证的A100设置。后续新任务仅在 **Burst** 核实H200分区、课程权限和真实GPU验收后优先使用H200；不可用时回退A100，不使用Torch平台。

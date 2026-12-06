@@ -4,11 +4,12 @@ import time
 import hydra
 import torch
 import datetime
+import json
 from types import MethodType
 from functools import partial
 from tqdm import tqdm as tqdm_
 from lightning import seed_everything
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from torch.utils.tensorboard import SummaryWriter
 from omegaconf import OmegaConf, DictConfig, ListConfig
 from torch.profiler import ProfilerActivity, profile, record_function
@@ -19,6 +20,8 @@ from jutils import count_parameters, exists
 import patch_flow  # dummy to add omegaconf resolver
 from patch_flow.dataloader import CUDAPrefetchIterator
 from patch_flow.loader_utils import repeat_batches
+from patch_flow.validation_context import PrefixedWriter, validation_weights
+from patch_flow.checkpoint_resume import restore_training_checkpoint, capture_rng_state
 
 from accelerate import Accelerator
 from accelerate.utils import DistributedDataParallelKwargs
@@ -175,6 +178,12 @@ def main(cfg: DictConfig):
         data.prepare_data()
     if hasattr(data, "setup"):
         data.setup(None)
+    if is_rank0 and getattr(data, "validation_manifest", None) is not None:
+        with open(os.path.join(log_dir, "validation_subset.json"), "w") as manifest_file:
+            json.dump(data.validation_manifest, manifest_file, indent=2)
+    if is_rank0 and getattr(data, "training_manifest", None) is not None:
+        with open(os.path.join(log_dir, "training_manifest.json"), "w") as manifest_file:
+            json.dump(data.training_manifest, manifest_file, indent=2)
     train_loader = data.train_dataloader()
     val_loader = data.val_dataloader()
 
@@ -192,8 +201,10 @@ def main(cfg: DictConfig):
     module.print = MethodType(patched_print, module)
 
     # logging
+    active_logger = logger
+
     def patched_log(self, name, value, **kwargs):
-        log_accelerate(name, value, step=self.global_step, writer=logger, **kwargs)
+        log_accelerate(name, value, step=self.global_step, writer=active_logger, **kwargs)
 
     module.log = MethodType(patched_log, module)
 
@@ -206,13 +217,13 @@ def main(cfg: DictConfig):
     resume_step = 0
     if exists(cfg.resume_checkpoint):
         ckpt = torch.load(cfg.resume_checkpoint, map_location=device, weights_only=False)
-        resume_step = ckpt["global_step"]
-        module.load_state_dict(ckpt["state_dict"], strict=cfg.get("load_strict", True))
-        assert len(ckpt["optimizer_states"]) == 1, "Checkpoint should only contain one optimizer state dict."
-        optimizer.load_state_dict(ckpt["optimizer_states"][0])
-        if exists(scheduler) and len(ckpt["lr_schedulers"]) > 0:
-            assert len(ckpt["lr_schedulers"]) == 1, "Checkpoint should only contain one scheduler state dict."
-            scheduler.load_state_dict(ckpt["lr_schedulers"][0])
+        resume_audit = restore_training_checkpoint(module, optimizer, scheduler, ckpt,
+                                                   strict=cfg.get("load_strict", True))
+        resume_step = resume_audit["global_step"]
+        if cfg.get("resume_audit_path"):
+            with open(cfg.resume_audit_path, "w") as stream:
+                json.dump(resume_audit, stream, indent=2)
+        del ckpt
         print(
             f"Rank {accelerator.process_index} ({accelerator.num_processes}): Resumed from checkpoint at step {resume_step}"
         )
@@ -307,6 +318,7 @@ def main(cfg: DictConfig):
 
     """ Setup training loop """
     global_step = resume_step
+    unwrap_model(module).global_step = global_step
     max_steps = cfg.train_params.get("max_steps", -1)
     use_cuda_prefetch = bool(cfg.get("cuda_prefetch", False)) and device.type == "cuda"
     train_iterable = (
@@ -378,7 +390,11 @@ def main(cfg: DictConfig):
         if accelerator.sync_gradients and global_step % cfg.train_params.log_every_n_steps == 0:
             logger.add_scalar("train/loss", loss.item(), global_step=global_step)
             for k, v in loss_dict.items():
-                logger.add_scalar(f"train/{k}", v.item(), global_step=global_step)
+                logger.add_scalar(f"train/{k}", v.item() if isinstance(v, torch.Tensor) else v, global_step=global_step)
+            image_source = unwrap_model(module)
+            if hasattr(image_source, "pop_selection_images"):
+                for name, image in image_source.pop_selection_images().items():
+                    logger.add_image(f"train/{name}", image, global_step=global_step)
             logger.add_scalar("train/grad_norm", grad_norm.item(), global_step=global_step)
             logger.add_scalar("train/step_time", step_time, global_step=global_step)
             logger.add_scalar("train/it_per_sec", 1.0 / step_time, global_step=global_step)
@@ -424,8 +440,11 @@ def main(cfg: DictConfig):
                     "lr_schedulers": [scheduler.state_dict()] if exists(scheduler) else [],
                     "hparams_name": "kwargs",
                     "hyper_parameters": OmegaConf.to_object(cfg.trainer.params),
+                    "rng_state": capture_rng_state(),
+                    "data_order_restored": False,
                 }
-                torch.save(checkpoint, fn)
+                torch.save(checkpoint, fn + ".tmp")
+                os.replace(fn + ".tmp", fn)
                 print(f"Save checkpoint to {fn}")
                 # symlink latest checkpoint
                 last_ckpt_symlink = os.path.join(ckpt_dir, "last.ckpt")
@@ -454,19 +473,25 @@ def main(cfg: DictConfig):
             sample_module = unwrap_model(module)
             sample_module.global_step = global_step
 
-            for val_step, val_batch in enumerate(
-                tqdm(val_loader, desc=f"Validation {global_step}", disable=(not is_rank0), total=n_val_steps)
-            ):
-                if val_step == n_val_steps:
-                    break
-
-                val_batch = {k: v.to(device) if isinstance(v, torch.Tensor) else v for k, v in val_batch.items()}
-                with torch.no_grad(), accelerator.autocast():
-                    sample_module.validation_step(val_batch, val_step)
-
-            # gather metrics and log them
-            with temporary_logger(sample_module, logger):
-                sample_module.on_validation_epoch_end()
+            compare_weights = bool(cfg.train_params.get("compare_current_ema", False))
+            passes = ("ema", "current") if compare_weights and global_step == max_steps else ("ema",)
+            for weights in passes:
+                active_logger = PrefixedWriter(logger, "current/") if weights == "current" else logger
+                context = validation_weights(sample_module, current=weights == "current", device=device) if compare_weights else nullcontext()
+                try:
+                    with context, temporary_logger(sample_module, active_logger):
+                        accelerator.print(f"VALIDATION_WEIGHTS={weights} step={global_step}")
+                        for val_step, val_batch in enumerate(
+                            tqdm(val_loader, desc=f"Validation {global_step} {weights}", disable=(not is_rank0), total=n_val_steps)
+                        ):
+                            if val_step == n_val_steps:
+                                break
+                            val_batch = {k: v.to(device) if isinstance(v, torch.Tensor) else v for k, v in val_batch.items()}
+                            with torch.no_grad(), accelerator.autocast():
+                                sample_module.validation_step(val_batch, val_step)
+                        sample_module.on_validation_epoch_end()
+                finally:
+                    active_logger = logger
 
             accelerator.wait_for_everyone()
             if is_rank0:
