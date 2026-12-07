@@ -79,6 +79,11 @@ done
 index=${SLURM_ARRAY_TASK_ID:?Expected an array task}
 [[ "$index" =~ ^[012]$ ]] || { echo "Unknown alignment array index: $index" >&2; exit 2; }
 build_args "${experiments[$index]}" "${SLURM_ARRAY_JOB_ID:?}"
-exec singularity exec --nv --bind "$PFT_SCRATCH_ROOT:$PFT_SCRATCH_ROOT" \
+
+source hpc/torch/cuda_keeper.sh
+trap stop_cuda_keeper EXIT
+start_cuda_keeper
+
+singularity exec --nv --bind "$PFT_SCRATCH_ROOT:$PFT_SCRATCH_ROOT" \
   --overlay "$overlay_root/imagenet-train.sqf:ro" --overlay "$overlay_root/imagenet-val.sqf:ro" \
   "$image" "$python_bin" -u hpc/burst/run_comparison.py "${args[@]}"
