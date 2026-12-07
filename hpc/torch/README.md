@@ -1,5 +1,8 @@
 # NYU Torch setup for the first comparison
 
+For the full ImageNet Hard25%, Random25% and Uniform training array on Torch account
+`torch_pr_111_tandon_advanced`, see [the 100k alignment protocol](ALIGNMENT.md).
+
 These files prepare one-GPU smoke and training runs for `imnet-pft-b` and
 `imnet-pft-b-repa`. They do not submit a job. The resource requests in
 `setup.sbatch` and `smoke.sbatch` are starting points based on an H200 job;
