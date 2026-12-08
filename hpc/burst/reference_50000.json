@@ -1,0 +1,29 @@
+{
+  "source": "results/burst-extension-50000/final/comparison.json",
+  "validation_sha256": "56d9864e49516085067efe77fb4fa48a0f5a8e93a0c1b325417e24d7cd6dca61",
+  "steps": 50000,
+  "validation_images": 1000,
+  "generator_precision": "bf16-mixed",
+  "fid_precision": "float32",
+  "sample_steps": 50,
+  "seed": 2025,
+  "trajectory_note": "Historical runs resumed at20k with global RNG/data-order restart; new unscaled run is fresh.",
+  "runs": {
+    "baseline": {
+      "current_fid1000": 157.36383056640625,
+      "ema_fid1000": 165.91860961914062
+    },
+    "uniform": {
+      "current_fid1000": 156.23126220703125,
+      "ema_fid1000": 157.32855224609375
+    },
+    "hard": {
+      "current_fid1000": 152.0720672607422,
+      "ema_fid1000": 156.3159637451172
+    },
+    "random": {
+      "current_fid1000": 156.07766723632812,
+      "ema_fid1000": 156.88780212402344
+    }
+  }
+}

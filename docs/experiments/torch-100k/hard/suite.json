@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "job_id": "25896235",
+  "settings": {
+    "cluster": "torch",
+    "project_root": "/scratch/hm2991/torch-imagenet-alignment-669ccde",
+    "experiments": [
+      "imnet-pft-b-repa-hard"
+    ],
+    "selection_warmup": 1000,
+    "steps": 100000,
+    "batch_size": 16,
+    "grad_accum": 4,
+    "val_batch_size": 32,
+    "workers": 4,
+    "samples_per_class": 10,
+    "sample_steps": 50,
+    "run_id": "alignment-25881870-train-imnet-pft-b-repa-hard",
+    "resume_run": null,
+    "validation_every": 10000,
+    "checkpoint_every": 10000,
+    "compare_current_ema": true,
+    "visualization_samples": 64,
+    "effective_batch_size": 64,
+    "validation_images": 10000,
+    "precision": "bf16-mixed",
+    "compile": false,
+    "validation_seed": 2025,
+    "train_seed": 2025,
+    "fid_precision": "float32",
+    "generator_precision": "bf16-mixed"
+  },
+  "runs": {
+    "imnet-pft-b-repa-hard": {
+      "status": "passed",
+      "exit_code": 0,
+      "validation_sha256": "748d4966c43ea5fe2411726974ee6a043ce19628b395838d1035d9b385879857",
+      "checkpoint": "imnet-pft-b-repa-hard/checkpoints/step100000.ckpt",
+      "summary": "imnet-pft-b-repa-hard/summary.json",
+      "elapsed_seconds": 36356.58245979762
+    }
+  },
+  "source": {
+    "git_revision": "669ccdec343153fc1c7214d84901021202b7a833",
+    "git_status": "",
+    "source_sha256": "ec351dd2e2e704b7acac0e5a35e320e551700efa6b6d3abbd0a9b7bb6afd73dc"
+  }
+}

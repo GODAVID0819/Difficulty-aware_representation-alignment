@@ -1,0 +1,109 @@
+{
+  "scope": "Completed PFT-based comparisons only; uniform is PFT+REPA, not standalone original REPA.",
+  "completed_results_as_of": "2026-12-06T06:30:00Z",
+  "protocol": {
+    "dataset": "ImageNet-1K",
+    "resolution": 256,
+    "backbone": "Patch Forcing B",
+    "train_seed": 2025,
+    "validation_seed": 2025,
+    "effective_batch_size": 64,
+    "microbatch_size": 16,
+    "gradient_accumulation": 4,
+    "validation_images": 1000,
+    "validation_samples_per_class": 1,
+    "validation_sha256": "56d9864e49516085067efe77fb4fa48a0f5a8e93a0c1b325417e24d7cd6dca61",
+    "generator_precision": "bf16-mixed",
+    "inception_precision": "float32",
+    "fid_reported_precision": "float32",
+    "sampling_steps": 50,
+    "ema_rate": 0.9999,
+    "teacher": "DINOv2-B",
+    "alignment_block": 4,
+    "repa_weight": 0.5,
+    "selection_fraction": 0.25,
+    "selection_warmup_updates": 1000,
+    "normalization": "selected-token mean",
+    "checkpoint_continuation": "At20k model, EMA, Adam, scheduler and selector counter restored; main RNG and data order restarted."
+  },
+  "provenance": {
+    "screen_array_job_id": "58714",
+    "baseline_uniform_retry_array": "58789",
+    "extension_array_job_id": "59186",
+    "source_files_identical_across_four_50k_runs": true,
+    "local_20k_comparison": "results/burst/screen-58714-final/comparison.json",
+    "local_50k_comparison": "results/burst-extension-50000/final/comparison.json"
+  },
+  "limitations": [
+    "Single training seed; no statistical significance established.",
+    "FID1000 screening, not paper-standard FID50000.",
+    "Generated images retain visible structural distortions; convergence not established.",
+    "Hard/easy/random average selected losses, giving each selected token four times the direct coefficient of uniform alignment.",
+    "All teacher-based methods still compute full-image teacher features; no runtime saving demonstrated."
+  ],
+  "runs": [
+    {
+      "method": "baseline",
+      "optimizer_updates": 20000,
+      "current_fid1000": 190.09854125976562,
+      "ema_fid1000": 263.77923583984375,
+      "training_and_evaluation_hours": 2.818972399481944
+    },
+    {
+      "method": "uniform",
+      "optimizer_updates": 20000,
+      "current_fid1000": 184.67123413085938,
+      "ema_fid1000": 266.09613037109375,
+      "training_and_evaluation_hours": 3.242773218826111
+    },
+    {
+      "method": "hard",
+      "optimizer_updates": 20000,
+      "current_fid1000": 182.60153198242188,
+      "ema_fid1000": 264.431640625,
+      "training_and_evaluation_hours": 3.2476597573994446
+    },
+    {
+      "method": "easy",
+      "optimizer_updates": 20000,
+      "current_fid1000": 184.01028442382812,
+      "ema_fid1000": 266.6535949707031,
+      "training_and_evaluation_hours": 3.3043223273250004
+    },
+    {
+      "method": "random",
+      "optimizer_updates": 20000,
+      "current_fid1000": 185.283935546875,
+      "ema_fid1000": 266.5457458496094,
+      "training_and_evaluation_hours": 3.2810974402591664
+    },
+    {
+      "method": "baseline",
+      "optimizer_updates": 50000,
+      "current_fid1000": 157.36383056640625,
+      "ema_fid1000": 165.91860961914062,
+      "training_and_evaluation_hours": 7.089350349426389
+    },
+    {
+      "method": "uniform",
+      "optimizer_updates": 50000,
+      "current_fid1000": 156.23126220703125,
+      "ema_fid1000": 157.32855224609375,
+      "training_and_evaluation_hours": 8.099306107785
+    },
+    {
+      "method": "hard",
+      "optimizer_updates": 50000,
+      "current_fid1000": 152.0720672607422,
+      "ema_fid1000": 156.3159637451172,
+      "training_and_evaluation_hours": 8.187349416273054
+    },
+    {
+      "method": "random",
+      "optimizer_updates": 50000,
+      "current_fid1000": 156.07766723632812,
+      "ema_fid1000": 156.88780212402344,
+      "training_and_evaluation_hours": 8.148096515361111
+    }
+  ]
+}

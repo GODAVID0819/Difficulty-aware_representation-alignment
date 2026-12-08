@@ -8,6 +8,7 @@ from jutils import ims_to_grid
 from torch.utils.tensorboard import SummaryWriter
 from lightning.pytorch.loggers import WandbLogger
 from lightning.pytorch.loggers import TensorBoardLogger
+from .validation_context import PrefixedWriter
 
 
 def log_image(logger, ims, tag, channel_last=True, step=0):
@@ -31,7 +32,7 @@ def log_image(logger, ims, tag, channel_last=True, step=0):
         ims = wandb.Image(ims)
         logger.experiment.log({tag: ims})
 
-    elif isinstance(logger, (TensorBoardLogger, SummaryWriter)):
+    elif isinstance(logger, (TensorBoardLogger, SummaryWriter, PrefixedWriter)):
         ims = einops.rearrange(ims, "h w c -> c h w")
         if hasattr(logger, "experiment"):
             logger = logger.experiment

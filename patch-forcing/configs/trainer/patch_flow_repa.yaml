@@ -25,6 +25,11 @@ params:
   lr_scheduler_cfg: ${oc.select:lr_scheduler, null}
   uncertainty_weight: 0.01
   repa_weight: 0.5
+  repa_normalization: selected
+  selection_mode: uniform
+  selection_fraction: 0.25
+  selection_warmup_steps: 1000
+  selection_seed: 2025
 
   sample_kwargs:
     num_steps: 50

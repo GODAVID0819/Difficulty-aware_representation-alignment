@@ -1,18 +1,67 @@
 """Frozen DINOv2 patch targets and the uniform REPA objective."""
 
+import math
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 
-def repa_loss(student: torch.Tensor, teacher: torch.Tensor) -> torch.Tensor:
-    """Negative patchwise cosine similarity, averaged over images and patches."""
+def select_patch_mask(log_variance, patch_size, mode="uniform", fraction=0.25, seed=2025):
+    """Rank detached, patch-averaged log variance; larger values mean harder.
+
+    Random selection uses its own generator so it cannot change training noise,
+    class dropout or VAE RNG streams in the matched experiments.
+    """
+    if mode not in {"uniform", "hard", "easy", "random"}:
+        raise ValueError(f"Unknown selection mode: {mode}")
+    if not 0 < fraction <= 1:
+        raise ValueError("selection fraction must be in (0, 1]")
+    if log_variance.ndim != 4 or log_variance.shape[1] != 1 or patch_size < 1:
+        raise ValueError("Expected B1HW log variance and positive patch size")
+    if any(side % patch_size for side in log_variance.shape[-2:]):
+        raise ValueError("patch_size must divide the uncertainty grid")
+    scores = F.avg_pool2d(log_variance.detach().float(), patch_size).flatten(1)
+    if not torch.isfinite(scores).all():
+        raise ValueError("Non-finite patch selection scores")
+    count = scores.shape[1]
+    if mode == "uniform":
+        return torch.ones_like(scores, dtype=torch.bool), scores
+    k = max(1, math.ceil(count * fraction))
+    if mode == "random":
+        generator = torch.Generator(device=scores.device).manual_seed(seed)
+        ranks = torch.rand(scores.shape, device=scores.device, generator=generator)
+    else:
+        ranks = scores if mode == "hard" else -scores
+    indices = ranks.argsort(dim=1, descending=True, stable=True)[:, :k]
+    mask = torch.zeros_like(scores, dtype=torch.bool).scatter_(1, indices, True)
+    return mask, scores
+
+
+def repa_loss(student: torch.Tensor, teacher: torch.Tensor, mask=None,
+              normalization="selected") -> torch.Tensor:
+    """Negative cosine loss; `all` keeps each selected token's full-grid weight.
+
+    `selected` preserves the historical selected-token mean. `all` divides by
+    every token, so a 25% mask contributes one quarter of the selected mean.
+    Neither option changes the token mask or the outer REPA coefficient.
+    """
+    if normalization not in {"selected", "all"}:
+        raise ValueError("normalization must be 'selected' or 'all'")
     if student.ndim != 3 or student.shape != teacher.shape:
         raise ValueError(
             f"REPA requires matching (batch, patches, channels) tensors; "
             f"got {tuple(student.shape)} and {tuple(teacher.shape)}"
         )
-    return -F.cosine_similarity(student.float(), teacher.float(), dim=-1).mean()
+    losses = -F.cosine_similarity(student.float(), teacher.float(), dim=-1)
+    if mask is None:
+        return losses.mean()
+    if mask.shape != losses.shape or mask.dtype != torch.bool:
+        raise ValueError("REPA mask must be boolean with shape (batch, patches)")
+    counts = mask.sum(dim=1)
+    if (counts == 0).any():
+        raise ValueError("Each image must select at least one alignment patch")
+    denominator = counts if normalization == "selected" else losses.shape[1]
+    return ((losses * mask).sum(dim=1) / denominator).mean()
 
 
 class DinoV2Teacher(nn.Module):

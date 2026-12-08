@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - imnet-pft-b-repa
+  - _self_
+
+name: debug/imnet256/pft-b-repa-random
+trainer:
+  params:
+    selection_mode: random

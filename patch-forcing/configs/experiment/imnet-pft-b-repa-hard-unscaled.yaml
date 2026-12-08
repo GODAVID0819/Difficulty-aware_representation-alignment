@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - imnet-pft-b-repa-hard
+  - _self_
+
+name: debug/imnet256/pft-b-repa-hard-unscaled
+trainer:
+  params:
+    repa_normalization: all
