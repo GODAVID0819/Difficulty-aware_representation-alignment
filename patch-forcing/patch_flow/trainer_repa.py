@@ -14,7 +14,7 @@ class REPAPatchForcingTrainer(LatentPatchForcingTrainer):
     def __init__(self, *args, teacher, repa_weight: float = 0.5,
                  selection_mode="uniform", selection_fraction=0.25,
                  selection_warmup_steps=1000, selection_seed=2025,
-                 repa_normalization="selected", **kwargs):
+                 repa_normalization="selected", uniform_share=0.0, **kwargs):
         super().__init__(*args, **kwargs)
         if repa_weight < 0:
             raise ValueError("repa_weight must be nonnegative")
@@ -25,6 +25,7 @@ class REPAPatchForcingTrainer(LatentPatchForcingTrainer):
         if repa_normalization not in {"selected", "all"}:
             raise ValueError("Invalid repa_normalization")
         self.repa_normalization = repa_normalization
+        self.uniform_share = uniform_share
         if selection_mode not in {"uniform", "hard", "easy", "random"}:
             raise ValueError("Invalid selection_mode")
         if not 0 < selection_fraction <= 1 or selection_warmup_steps < 0:
@@ -62,13 +63,14 @@ class REPAPatchForcingTrainer(LatentPatchForcingTrainer):
                                         self.selection_fraction,
                                         self.selection_seed + int(self.selection_calls.item()))
         self.selection_calls.add_(1)
-        alignment_loss = repa_loss(projected, targets, mask, self.repa_normalization)
+        alignment_loss = repa_loss(projected, targets, mask, self.repa_normalization, self.uniform_share)
 
         with torch.no_grad():
             error = F.avg_pool2d((vt.float() - ut.float()).square().mean(1, keepdim=True), patch_size).flatten(1)
             def selected_mean(values, selected):
                 return ((values * selected).sum(1) / selected.sum(1).clamp_min(1)).mean()
             diagnostics = {
+                "alignment_uniform_share": self.uniform_share,
                 "selection_count": mask.sum(1).float().mean(),
                 "selection_fraction": mask.float().mean(),
                 "selection_active": float(mode != "uniform"),

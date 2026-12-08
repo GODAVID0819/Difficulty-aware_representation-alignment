@@ -20,6 +20,7 @@ from summarize_run import summarize, write_report
 DEFAULT_EXPERIMENTS = ("imnet-pft-b", "imnet-pft-b-repa")
 EXPERIMENTS = DEFAULT_EXPERIMENTS + tuple(f"imnet-pft-b-repa-{mode}" for mode in ("hard", "easy", "random"))
 EXPERIMENTS += ("imnet-pft-b-repa-hard-unscaled",)
+EXPERIMENTS += ("imnet-pft-b-repa-hard-weighted", "imnet-pft-b-repa-random-weighted")
 
 
 def uses_selector(experiment):
@@ -110,6 +111,8 @@ def collect_run(log_dir, destination, steps, experiment, compare_current_ema=Fal
         if summary["scalars"].get(prefix + "fid_fp32", {}).get("last") != 1:
             raise RuntimeError("FP32 FID verification missing")
     if uses_selector(experiment):
+        if experiment.endswith("-weighted") and summary["scalars"].get("train/alignment_uniform_share", {}).get("last") != 0.75:
+            raise RuntimeError("Weighted run did not use a 75% uniform loss share")
         if summary["scalars"].get("train/selection_count", {}).get("last") != 64:
             raise RuntimeError("Selector did not use exactly 64 of 256 patches")
         if summary["scalars"].get("train/selection_active", {}).get("last") != 1:

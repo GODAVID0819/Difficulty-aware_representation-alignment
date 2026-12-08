@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -38,6 +39,24 @@ class AlignmentReportTests(unittest.TestCase):
                 (data / "summary.json").write_text(json.dumps(metrics))
 
             self.assertEqual([r["method"] for r in comparison.collect(root, 17)], ["hard", "random", "uniform"])
+            new_root = root / "new"
+            for mode in ("hard", "random"):
+                old_exp = f"imnet-pft-b-repa-{mode}"
+                new_exp = old_exp + "-weighted"
+                src = root / f"alignment-17-train-{old_exp}"
+                dest = new_root / f"alignment-23-train-{new_exp}"
+                shutil.copytree(src / old_exp, dest / new_exp)
+                updated = json.loads((src / "suite.json").read_text())
+                weighted_run = updated["runs"].pop(old_exp)
+                weighted_run["summary"] = f"{new_exp}/summary.json"
+                updated["runs"][new_exp] = weighted_run
+                (dest / "suite.json").write_text(json.dumps(updated))
+                metrics_path = dest / weighted_run["summary"]
+                weighted_metrics = json.loads(metrics_path.read_text())
+                weighted_metrics["scalars"]["train/alignment_uniform_share"] = {"points": [[100000, 0.75]]}
+                metrics_path.write_text(json.dumps(weighted_metrics))
+            rows = comparison.collect(new_root, 23, uniform_array=17, reference_root=root)
+            self.assertEqual([r["method"] for r in rows], ["hard-weighted", "random-weighted", "uniform"])
             run["validation_sha256"] = "different"
             (out / "suite.json").write_text(json.dumps(suite))
             with self.assertRaisesRegex(ValueError, "cohort differs"):

@@ -7,12 +7,21 @@ from pathlib import Path
 import sys
 
 
-def collect(root, array_id, stage="train"):
+def collect(root, array_id, stage="train", uniform_array=None, reference_root=None):
     cohorts = set()
     rows = []
     for mode, experiment in (("hard", "imnet-pft-b-repa-hard"), ("random", "imnet-pft-b-repa-random"),
                              ("uniform", "imnet-pft-b-repa")):
-        directory = root / f"alignment-{array_id}-{stage}-{experiment}"
+        source_root, source_array = root, array_id
+        if uniform_array is not None:
+            if stage != "train":
+                raise ValueError("The historical Uniform control requires a fresh, continuous training run")
+            if mode == "uniform":
+                source_root, source_array = reference_root or root, uniform_array
+            else:
+                experiment += "-weighted"
+                mode += "-weighted"
+        directory = source_root / f"alignment-{source_array}-{stage}-{experiment}"
         suite = json.loads((directory / "suite.json").read_text())
         settings = suite["settings"]
         run = suite["runs"].get(experiment, {})
@@ -41,6 +50,8 @@ def collect(root, array_id, stage="train"):
             raise ValueError(f"{experiment} selected an unexpected number of patches")
         if final("train/alignment_effective_weight") != 0.5:
             raise ValueError(f"{experiment} used a different alignment weight")
+        if mode.endswith("-weighted") and final("train/alignment_uniform_share") != 0.75:
+            raise ValueError(f"{experiment} used the wrong uniform mixture")
         row = {"method": mode}
         for weights, prefix in (("ema", "val/"), ("current", "current/val/")):
             if final(prefix + "n_metric_samples") != 10000 or final(prefix + "fid_fp32") != 1:
@@ -57,8 +68,10 @@ if __name__ == "__main__":
     parser.add_argument("array_id", type=int)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2] / "results/torch")
     parser.add_argument("--stage", choices=("train", "second-half"), default="train")
+    parser.add_argument("--uniform-array", type=int, help="Compare weighted runs against this existing Uniform array")
+    parser.add_argument("--reference-root", type=Path, help="Results/torch directory containing the existing control")
     args = parser.parse_args()
-    rows = collect(args.root, args.array_id, args.stage)
+    rows = collect(args.root, args.array_id, args.stage, args.uniform_array, args.reference_root)
     writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]))
     writer.writeheader()
     writer.writerows(rows)

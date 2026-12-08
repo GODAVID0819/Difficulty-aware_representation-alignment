@@ -15,6 +15,8 @@
 set -euo pipefail
 preview=false
 if [[ "${1:-}" == --plan ]]; then preview=true; shift; fi
+weighted=false
+if [[ "${1:-}" == --weighted ]]; then weighted=true; shift; fi
 stage=${1:-train}
 previous_array=${2:-}
 if (( $# > 2 )); then echo "Too many arguments" >&2; exit 2; fi
@@ -24,6 +26,7 @@ per_class=10
 warmup=1000
 sample_steps=50
 case "$stage" in
+  diagnose) ;;
   train) ;;
   smoke) steps=2; interval=2; per_class=1; warmup=0; sample_steps=2 ;;
   first-half) steps=50000 ;;
@@ -37,6 +40,9 @@ if [[ -n "$previous_array" && "$stage" != second-half ]]; then
 fi
 
 experiments=(imnet-pft-b-repa-hard imnet-pft-b-repa-random imnet-pft-b-repa)
+if "$weighted"; then
+  experiments=(imnet-pft-b-repa-hard-weighted imnet-pft-b-repa-random-weighted)
+fi
 build_args() {
   local experiment=$1 array_id=$2
   args=(--cluster torch --experiments "$experiment" --steps "$steps"
@@ -51,6 +57,7 @@ build_args() {
 }
 
 if "$preview"; then
+  if [[ "$stage" == diagnose ]]; then echo "python hpc/torch/patch_diagnostics.py"; exit 0; fi
   PFT_PROJECT_ROOT=${PFT_PROJECT_ROOT:-$PWD}
   for experiment in "${experiments[@]}"; do
     build_args "$experiment" ARRAY_ID
@@ -78,7 +85,15 @@ for file in "$overlay_root/imagenet-train.sqf" "$overlay_root/imagenet-val.sqf" 
 done
 index=${SLURM_ARRAY_TASK_ID:?Expected an array task}
 [[ "$index" =~ ^[012]$ ]] || { echo "Unknown alignment array index: $index" >&2; exit 2; }
-build_args "${experiments[$index]}" "${SLURM_ARRAY_JOB_ID:?}"
+if [[ "$stage" == diagnose ]]; then
+  [[ "$index" == 0 ]] || { echo "Submit diagnose with --array=0" >&2; exit 2; }
+  program=(hpc/torch/patch_diagnostics.py --root "${PFT_REFERENCE_RESULTS:-$PFT_PROJECT_ROOT/results/torch}"
+           --array-id "${PFT_REFERENCE_ARRAY:-25881870}" --output "results/patch-diagnostics-${SLURM_JOB_ID}.csv")
+else
+  (( index < ${#experiments[@]} )) || { echo "Submit weighted training with --array=0-1" >&2; exit 2; }
+  build_args "${experiments[$index]}" "${SLURM_ARRAY_JOB_ID:?}"
+  program=(hpc/burst/run_comparison.py "${args[@]}")
+fi
 
 source hpc/torch/cuda_keeper.sh
 trap stop_cuda_keeper EXIT
@@ -86,4 +101,4 @@ start_cuda_keeper
 
 singularity exec --nv --bind "$PFT_SCRATCH_ROOT:$PFT_SCRATCH_ROOT" \
   --overlay "$overlay_root/imagenet-train.sqf:ro" --overlay "$overlay_root/imagenet-val.sqf:ro" \
-  "$image" "$python_bin" -u hpc/burst/run_comparison.py "${args[@]}"
+  "$image" "$python_bin" -u "${program[@]}"

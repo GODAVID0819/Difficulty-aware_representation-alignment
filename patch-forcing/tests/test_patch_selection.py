@@ -23,6 +23,20 @@ repa = load("selection_repa", ROOT / "patch-forcing/patch_flow/repa.py")
 
 
 class SelectionTests(unittest.TestCase):
+    def test_weighted_loss_and_gradients_match_explicit_per_patch_coefficients(self):
+        torch.manual_seed(13)
+        z = torch.randn(2, 256, 4, requires_grad=True)
+        targets = torch.randn_like(z)
+        logvar = torch.randn(2, 1, 32, 32)
+        for mode in ("hard", "random", "uniform"):
+            mask, _ = repa.select_patch_mask(logvar, 2, mode)
+            loss = repa.repa_loss(z, targets, mask, uniform_share=0.75)
+            base = -torch.nn.functional.cosine_similarity(z, targets, dim=-1)
+            weights = torch.ones_like(base) if mode == "uniform" else (0.75 + mask.float())
+            expected = (base * weights).mean()
+            torch.testing.assert_close(loss, expected)
+            torch.testing.assert_close(torch.autograd.grad(loss, z)[0], torch.autograd.grad(expected, z)[0])
+
     def setUp(self):
         self.scores = torch.arange(4.).reshape(1, 1, 2, 2).repeat_interleave(2, -1).repeat_interleave(2, -2).requires_grad_()
 
