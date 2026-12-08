@@ -1,0 +1,181 @@
+name: nyu-torch/imnet-pft-b-repa-hard/alignment-25881870-train-imnet-pft-b-repa-hard
+use_wandb: false
+use_wandb_offline: false
+wandb_project: patch-forcing
+tags: []
+load_weights: null
+load_strict: true
+resume_checkpoint: null
+checkpoint_params:
+  every_n_train_steps: 10000
+  save_top_k: -1
+  verbose: true
+  save_last: true
+  auto_insert_metric_name: false
+train_params:
+  max_steps: 100000
+  max_epochs: -1
+  num_sanity_val_steps: 0
+  accumulate_grad_batches: 4
+  log_every_n_steps: 1
+  limit_val_batches: 313
+  val_check_interval: 10000
+  precision: bf16-mixed
+  clip_grad_norm: 1.0
+  compare_current_ema: true
+callbacks:
+- target: lightning.pytorch.callbacks.LearningRateMonitor
+  params:
+    logging_interval: step
+profile: false
+profiling:
+  warmup: 40
+  active: 1
+  filename: profile.json
+  cpu: true
+  cuda: true
+  record_shapes: false
+  profile_memory: false
+  with_flops: false
+num_nodes: 1
+devices: -1
+auto_requeue: false
+tqdm_refresh_rate: 1
+deepspeed_stage: 0
+p2p_disable: false
+slurm_id: 25896235
+cuda_prefetch: false
+cuda_prefetch_factor: 2
+ddp_kwargs:
+  find_unused_parameters: false
+  gradient_as_bucket_view: true
+  bucket_cap_mb: 100
+  broadcast_buffers: true
+user: hm2991
+model:
+  target: patch_flow.models.pf_transformer_repa.REPAPatchForcingDiT
+  params:
+    in_channels: 4
+    input_size: 32
+    depth: 12
+    hidden_size: 768
+    patch_size: 2
+    num_heads: 12
+    num_classes: 1000
+    compile: false
+    predict_uncertainty: true
+    encoder_depth: 4
+    z_dim: 768
+    projector_dim: 2048
+data:
+  name: ImageNet_256px_Torch_Overlay
+  num_classes: 1000
+  target: patch_flow.imagenet_overlay.ImageNetOverlayDataModule
+  params:
+    batch_size: 16
+    val_batch_size: 32
+    num_workers: 4
+    train:
+      target: patch_flow.imagenet_overlay.ImageNetFolderDataset
+      params:
+        root: /imagenet/train
+        train: true
+        image_size: 256
+    validation:
+      target: patch_flow.imagenet_overlay.ImageNetFolderDataset
+      params:
+        root: /imagenet/val
+        train: false
+        image_size: 256
+    train_seed: 2025
+    validation_seed: 2025
+    validation_samples_per_class: 10
+    expected_training_samples: 1281167
+autoencoder:
+  name: FrozenDiffusersVAE
+  target: patch_flow.first_stage.FrozenDiffusersVAE
+  params:
+    model_name: stabilityai/sd-vae-ft-ema
+lr_scheduler:
+  name: constant
+  target: jutils.nn.lr_schedulers.get_constant_schedule_with_warmup
+  params:
+    num_warmup_steps: 1000
+trainer:
+  target: patch_flow.trainer_repa.REPAPatchForcingTrainer
+  params:
+    model:
+      target: patch_flow.models.pf_transformer_repa.REPAPatchForcingDiT
+      params:
+        in_channels: 4
+        input_size: 32
+        depth: 12
+        hidden_size: 768
+        patch_size: 2
+        num_heads: 12
+        num_classes: 1000
+        compile: false
+        predict_uncertainty: true
+        encoder_depth: 4
+        z_dim: 768
+        projector_dim: 2048
+    first_stage:
+      name: FrozenDiffusersVAE
+      target: patch_flow.first_stage.FrozenDiffusersVAE
+      params:
+        model_name: stabilityai/sd-vae-ft-ema
+    teacher:
+      target: patch_flow.repa.DinoV2Teacher
+      params:
+        model_name: facebook/dinov2-base
+    flow:
+      target: patch_flow.flow_pf.PatchFlowForcing
+      params:
+        patch_size: 2
+        timestep_sampler:
+          target: patch_flow.timestep_schedules.LogitNormalTruncatedGaussian
+          params:
+            std: 0.6
+            loc: 0.7
+            scale: 1.0
+    lr: 0.0001
+    weight_decay: 0.0
+    ema_rate: 0.9999
+    lr_scheduler_cfg:
+      name: constant
+      target: jutils.nn.lr_schedulers.get_constant_schedule_with_warmup
+      params:
+        num_warmup_steps: 1000
+    uncertainty_weight: 0.01
+    repa_weight: 0.5
+    repa_normalization: selected
+    selection_mode: hard
+    selection_fraction: 0.25
+    selection_warmup_steps: 1000
+    selection_seed: 2025
+    sample_kwargs:
+      num_steps: 50
+      progress: false
+    validation_visualization_samples: 64
+
+
+# ----------------------------------------
+# Command         : python train.py experiment=imnet-pft-b-repa-hard data=imagenet256_overlay autoencoder=sd_ae_hf name=nyu-torch/imnet-pft-b-repa-hard/alignment-25881870-train-imnet-pft-b-repa-hard slurm_id=25896235 model.params.compile=false train_params.precision=bf16-mixed data.params.batch_size=16 data.params.val_batch_size=32 data.params.num_workers=4 +data.params.train_seed=2025 +data.params.validation_seed=2025 +data.params.validation_samples_per_class=10 train_params.accumulate_grad_batches=4 train_params.max_steps=100000 train_params.val_check_interval=10000 train_params.limit_val_batches=313 trainer.params.sample_kwargs.num_steps=50 checkpoint_params.every_n_train_steps=10000 +data.params.expected_training_samples=1281167 trainer.params.selection_warmup_steps=1000 +trainer.params.validation_visualization_samples=64 +train_params.compare_current_ema=true
+# Name            : nyu-torch/imnet-pft-b-repa-hard/alignment-25881870-train-imnet-pft-b-repa-hard/2026-12-07/25896235
+# Log dir         : logs/nyu-torch/imnet-pft-b-repa-hard/alignment-25881870-train-imnet-pft-b-repa-hard/2026-12-07/25896235
+# Trainer Module  : patch_flow.trainer_repa.REPAPatchForcingTrainer
+# Params          : 137,651,476
+# Data            : ImageNet_256px_Torch_Overlay
+# Batchsize       : 16
+# Devices         : 1
+# Num nodes       : 1
+# Gradient accum  : 4
+# Global batchsize: 64
+# Val samples     : 10,016
+# LR              : 0.00010
+# LR scheduler    : constant
+# Resume ckpt     : None
+# Load weights    : None
+# Profiling       : None
+# Precision       : bf16-mixed
+# ----------------------------------------

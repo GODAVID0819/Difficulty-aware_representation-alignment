@@ -3,7 +3,9 @@
 研究问题：把冻结视觉编码器提供的表征对齐监督集中到难去噪的 patch，是否能改善扩散模型的生成质量？
 项目以 [Patch Forcing](https://github.com/CompVis/patch-forcing) 为基础，加入 [REPA](https://github.com/sihyun-yu/REPA) 风格的表征对齐和 patch 难度选择。
 
-**目前已完成五组两万步初筛、四组五万步续训及完整 FP32 评估。Hard25% 在五万步的 Current 和 EMA FID 中均最低，但尚未确认统计显著优势，也没有达到可靠收敛。**
+**Torch 全量 ImageNet-1K 三组对照已完成 100,000 次更新。Uniform 的终点 EMA / Current FID-10K 最低，分别为 71.101 / 76.897。Hard25% 在中途部分检查点领先，终点 EMA 与随机选块相差 0.069。** [10 万步结果、学习曲线及局部诊断](docs/experiments/torch-100k/README.md)
+
+较早的 Burst 初筛采用 FID-1000。五组完成两万步，四组续训至五万步；Hard25% 在当时五万步的 Current 和 EMA FID 均最低。
 
 ## 方法与命名
 
@@ -21,7 +23,7 @@
 
 对齐使用冻结 DINOv2-B 的干净图像 patch 特征，投影模型第4个 transformer block 的特征，计算负余弦相似度。Teacher 处理完整图像，对齐网格为16×16。
 
-## 已完成实验的统一标准
+## Burst 两万步与五万步实验的统一标准
 
 - 数据：ImageNet-1K，256×256；PFT-B 骨干。
 - 训练：单张 Burst A100，每次 microbatch16，梯度累积4次，有效 batch64；seed2025；EMA0.9999。
@@ -81,7 +83,7 @@ baseline、uniform、hard、random 各自从原两万步检查点继续训练到
 
 图像已出现颜色、纹理和部分物体结构，但仍有明显形状失真与语义不完整。FID 的小幅领先不等于已经获得可靠的生成质量。
 
-## 结论与限制
+## Burst 五万步结果的结论与限制
 
 **当前结果支持继续研究 hard 选择，但不支持宣称稳定胜过原始 REPA 论文方法。** 原始 REPA 的独立长训结果尚未完成，现有五万步对照为 PFT + uniform REPA。
 
