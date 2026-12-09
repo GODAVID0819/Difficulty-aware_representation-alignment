@@ -18,12 +18,31 @@ def load_module(name):
 
 difficulty_error_correlation = load_module("difficulty").difficulty_error_correlation
 repa_loss = load_module("repa").repa_loss
+patch_weights = load_module("repa").patch_weights
 DinoV2Teacher = load_module("repa").DinoV2Teacher
 FrozenDiffusersVAE = load_module("first_stage").FrozenDiffusersVAE
 SyntheticImageDataset = load_module("synthetic_data").SyntheticImageDataset
 
 
 class REPALossTests(unittest.TestCase):
+    def test_weight_policies_match_budget_within_timestep_groups(self):
+        score = torch.arange(32.0).reshape(1, 1, 4, 8).requires_grad_()
+        time = torch.arange(32).reshape(1, 32) % 2
+        hard, easy, random = (patch_weights(score, time, 1, p) for p in ("hard", "easy", "random"))
+        self.assertTrue(torch.equal(hard + easy, torch.full_like(hard, 2)))
+        self.assertTrue(torch.equal(hard > 0, score.detach().flatten(1) >= 16))
+        for weights in (hard, easy, random):
+            self.assertFalse(weights.requires_grad)
+            for level in (0, 1):
+                self.assertEqual(weights[time == level].mean().item(), 1)
+        self.assertIsNone(patch_weights(score, time, 1, "uniform"))
+        student = torch.randn(1, 32, 4, requires_grad=True)
+        teacher = torch.randn_like(student)
+        self.assertTrue(torch.allclose((repa_loss(student, teacher, hard) + repa_loss(student, teacher, easy))/2,
+                                       repa_loss(student, teacher)))
+        repa_loss(student, teacher, hard).backward()
+        self.assertEqual(student.grad[hard == 0].abs().sum().item(), 0)
+
     def test_cosine_loss_and_gradient(self):
         student = torch.tensor([[[1.0, 0.0], [0.0, 1.0]]], requires_grad=True)
         teacher = torch.tensor([[[1.0, 0.0], [1.0, 0.0]]])

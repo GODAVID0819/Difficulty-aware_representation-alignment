@@ -1,0 +1,224 @@
+{
+  "paper_sources": [
+    "https://arxiv.org/html/2512.10794v1",
+    "https://arxiv.org/html/2604.19141v1"
+  ],
+  "interpretation": {
+    "from_scratch": "100 updates, one seed, 1600 train examples processed per model. Validation MSE uses online weights and uniform t=0.5. PF and its global baseline are within their 1000-step LR warmup.",
+    "fid_1k": "FID with 1000 generated and 1000 real class-balanced images has substantial finite-sample bias. Compare within each pair.",
+    "fid_10k": "10000 generated images per sampler, ten per class, same checkpoint, same noise, same GPU and published JiT ImageNet-256 reference statistics. Paper Table S1 reports 33.9 Euler and 32.4 dual-loop at 32 NFE.",
+    "uncertainty": "Per-image Pearson correlation over spatial patches between predicted log variance and actual patch velocity MSE, averaged over 1000 held-out images. Times in order: 0.25, 0.50, 0.75."
+  },
+  "data": {
+    "source": "/scratch/rw3544/datasets/imagenet1k/source/data",
+    "staging": "/scratch/rw3544/imagenet-repro-dec05/data",
+    "train": 2000,
+    "validation": 1000,
+    "classes": 1000,
+    "selection": "first two train records and first validation record per original class ID in sorted parquet shards"
+  },
+  "versions": {
+    "torch": "2.8.0+cu128",
+    "torchvision": "0.23.0+cu128",
+    "diffusers": "0.42.1",
+    "timm": "1.0.17",
+    "accelerate": "1.10.1",
+    "torch-fidelity": "0.4.0",
+    "torchmetrics": "1.9.0"
+  },
+  "project_revision": "04b51ce44a0ed3c91ba792752da69793025eb113",
+  "irepa_revision": "99ad4ac234efe8de52ce157120f72856e836d09f",
+  "irepa_weight_revision": "f2680c5d6a1cd05d335edb44418ca99d3b0d6b0a",
+  "workdir": "/scratch/rw3544/imagenet-repro-dec05",
+  "slurm": {
+    "prepare_latents": 25791218,
+    "train_sit": 25791715,
+    "train_pf": 25791716,
+    "pft_euler": 25791490,
+    "pft_dual": 25791493,
+    "sit_dino_repa": 25791651,
+    "sit_dino_irepa": 25791652,
+    "sit_moco_repa": 25791653,
+    "sit_moco_irepa": 25791654,
+    "pft_10k": 25791790,
+    "training_validation": 25791820
+  },
+  "released_weights": {
+    "sit": "SiT-XL/2 EMA, 100000 updates, 250 SDE steps",
+    "pft": "PFT-B EMA, 400000 updates, 32 model evaluations",
+    "paired_1k": "one sample per ImageNet class, 1000 real validation references, no CFG, Inception-2048 features",
+    "paired_order_seed": 1234,
+    "sample_seed_per_batch": "20261205 + batch index, batch size 20",
+    "comparisons": [
+      {
+        "baseline": {
+          "fid_1k": 86.57240113193333,
+          "kid": 0.02708349553365741,
+          "difficulty_pearson": [
+            0.3906291127204895,
+            0.5328588485717773,
+            0.4861907362937927
+          ],
+          "difficulty_se": [
+            0.0061001284047961235,
+            0.004488268401473761,
+            0.004646503832191229
+          ],
+          "name": "pft-euler",
+          "n": 1000,
+          "nfe": 32,
+          "cfg": 1.0
+        },
+        "method": {
+          "fid_1k": 84.28472870088687,
+          "kid": 0.024085898090137725,
+          "name": "pft-dual",
+          "n": 1000,
+          "nfe": 32,
+          "cfg": 1.0
+        },
+        "delta_fid": -2.2876724310464596,
+        "delta_kid": -0.002997597443519684,
+        "paired_jackknife_95pct_delta_kid": [
+          -0.004822264128857204,
+          -0.0011729307581821635
+        ]
+      },
+      {
+        "baseline": {
+          "fid_1k": 74.1377659087797,
+          "kid": 0.015315822357430342,
+          "name": "sit-xl-2-dinov2-vit-b-repa",
+          "n": 1000,
+          "nfe": 250,
+          "cfg": 1.0
+        },
+        "method": {
+          "fid_1k": 71.0581533023946,
+          "kid": 0.01150885706092808,
+          "name": "sit-xl-2-dinov2-vit-b-irepa",
+          "n": 1000,
+          "nfe": 250,
+          "cfg": 1.0
+        },
+        "delta_fid": -3.0796126063850977,
+        "delta_kid": -0.0038069652965022627,
+        "paired_jackknife_95pct_delta_kid": [
+          -0.005430419959063395,
+          -0.00218351063394113
+        ]
+      },
+      {
+        "baseline": {
+          "fid_1k": 80.60181142558571,
+          "kid": 0.02192454309634284,
+          "name": "sit-xl-2-mocov3-vit-b-repa",
+          "n": 1000,
+          "nfe": 250,
+          "cfg": 1.0
+        },
+        "method": {
+          "fid_1k": 72.9355736942458,
+          "kid": 0.014043398268468454,
+          "name": "sit-xl-2-mocov3-vit-b-irepa",
+          "n": 1000,
+          "nfe": 250,
+          "cfg": 1.0
+        },
+        "delta_fid": -7.666237731339905,
+        "delta_kid": -0.007881144827874387,
+        "paired_jackknife_95pct_delta_kid": [
+          -0.00978994464693499,
+          -0.0059723450088137835
+        ]
+      }
+    ],
+    "pft_10k": {
+      "n": 10000,
+      "nfe": 32,
+      "cfg": 1,
+      "reference": "jit_in256_stats.npz",
+      "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+      "fid": {
+        "euler": 34.749711952835014,
+        "dual": 33.39671419919807
+      }
+    }
+  },
+  "from_scratch": {
+    "batch_size": 16,
+    "updates_per_model": 100,
+    "train_sit": {
+      "dinov2-vit-b-irepa-25791715": {
+        "steps": 100,
+        "denoising_mse_first_10_rounded_log": 1.6709999999999998,
+        "denoising_mse_last_10_rounded_log": 1.2141,
+        "checkpoint": "/scratch/rw3544/imagenet-repro-dec05/training/dinov2-vit-b-irepa-25791715/checkpoints/0000100.pt"
+      },
+      "dinov2-vit-b-repa-25791715": {
+        "steps": 100,
+        "denoising_mse_first_10_rounded_log": 1.668,
+        "denoising_mse_last_10_rounded_log": 1.2004,
+        "checkpoint": "/scratch/rw3544/imagenet-repro-dec05/training/dinov2-vit-b-repa-25791715/checkpoints/0000100.pt"
+      },
+      "mocov3-vit-b-irepa-25791715": {
+        "steps": 100,
+        "denoising_mse_first_10_rounded_log": 1.675,
+        "denoising_mse_last_10_rounded_log": 1.158,
+        "checkpoint": "/scratch/rw3544/imagenet-repro-dec05/training/mocov3-vit-b-irepa-25791715/checkpoints/0000100.pt"
+      },
+      "mocov3-vit-b-repa-25791715": {
+        "steps": 100,
+        "denoising_mse_first_10_rounded_log": 1.649,
+        "denoising_mse_last_10_rounded_log": 1.2429999999999999,
+        "checkpoint": "/scratch/rw3544/imagenet-repro-dec05/training/mocov3-vit-b-repa-25791715/checkpoints/0000100.pt"
+      }
+    },
+    "train_pft": {
+      "imnet-dit-b_lognorm": {
+        "steps": 100,
+        "loss_first_10": 1.7161300420761108,
+        "loss_last_10": 1.6911489486694335,
+        "checkpoint": "/scratch/rw3544/imagenet-repro-dec05/logs/repro/imnet-dit-b_lognorm/2026-12-05/25791716/checkpoints/step000100.ckpt"
+      },
+      "imnet-pft-b": {
+        "steps": 100,
+        "loss_first_10": 1.7109155535697937,
+        "loss_last_10": 1.7023768782615663,
+        "checkpoint": "/scratch/rw3544/imagenet-repro-dec05/logs/repro/imnet-pft-b/2026-12-05/25791716/checkpoints/step000100.ckpt"
+      }
+    },
+    "online_checkpoint_validation_t_0_5": {
+      "dinov2-vit-b": {
+        "repa": 1.1496211290359497,
+        "zero_output_mse": 1.6840403079986572,
+        "irepa": 1.15116286277771,
+        "paired_difference": 0.0015416545793414116,
+        "paired_95pct": [
+          -0.0004753334211539829,
+          0.003558642579836806
+        ]
+      },
+      "mocov3-vit-b": {
+        "repa": 1.1965173482894897,
+        "zero_output_mse": 1.6840403079986572,
+        "irepa": 1.1220526695251465,
+        "paired_difference": -0.07446460425853729,
+        "paired_95pct": [
+          -0.07772957158649887,
+          -0.07119963693057571
+        ]
+      },
+      "patch_forcing": {
+        "global": 1.6580009460449219,
+        "zero_output_mse": 1.6840410232543945,
+        "patch": 1.6604562997817993,
+        "paired_difference": 0.0024552750401198864,
+        "paired_95pct": [
+          0.0019393014729679877,
+          0.002971248607271785
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Clean RGB target for SiT-XL/2
+
+Two seed-0 ImageNet-256 runs start from scratch with identical student, projector and CNN weights, data order, posterior samples, flow noise, times and class-dropout streams. Both arms use the block-8 vanilla REPA MLP with a 0.5 negative token cosine loss. The CNN uses two nonoverlapping 4×4 stride-4 convolutions (3→32→64), GELUs and a token MLP (64→128→768). It receives the ImageNet-standardized RGB crop used for VAE encoding. Only the trainable arm updates CNN weights. The student and target have independently clipped gradient norms (1.0) so the teacher gradient does not rescale the student update.
+
+The frozen SD-VAE uses the official f8d4 weights and statistics. Training uses BF16 SiT, FP32 VAE encoding, linear uniform-time velocity matching, class dropout 0.1, global batch 256, AdamW 1e-4/0.9/0.999/eps 1e-8 with zero weight decay, and EMA 0.9999. Epochs reshuffle all 1,281,167 images and drop the final incomplete batch.
+
+Frozen CNN resumes at update 29,500 on two GPUs with 128 crops and 12 loader workers per GPU, one backward per rank and one synchronized update per batch. On 48 GB GPUs, SiT recomputes block activations during backward. The original two-GPU runs used 8 crops per forward, 16 accumulation rounds, and 3 workers per GPU. The global sample order continues across the change. Drawing noise for 128 crops at once changes the per-image random draws. The trainable arm stopped after its 32k checkpoint.
+
+Run `bash submit.sh frozen ACCOUNT PARTITIONS` for the active arm. Outputs and worker/monitor IDs live under `runs/20261208_imagenet100k/`. Checkpoints are atomic and the worker resumes training or sampling after allocation interruptions.
+
+CNN diagnostics at 0, 25k, 50k and 100k use the 1,000 staged validation images (one per class). Effective rank is exp(entropy of normalized singular values) on the uncentered matrix of all image tokens, before and after token-wise L2 normalization. LDS is the within-image mean cosine gap between Manhattan-distance 1 and ≥6 pairs. Each positive milestone saves EMA weights and evaluates ADM FID-50K using the original SiT 250-step Euler-Maruyama sampler, CFG 1, identical sample seeds across arms and the ImageNet256 ADM reference. Per-arm loss curves use online velocity MSE.
+
+For these two arms, request 4–6 hours per allocation on `torch_pr_41_courant` with `b200_courant_short,b200_courant,h200_courant,l40s_courant,h200_public,l40s_public`. The worker restarts from the last atomic checkpoint (step 1 and every 500 optimizer steps) and skips completed sampling and ADM feature shards. One worker per arm is eligible to train at a time.

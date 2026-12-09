@@ -1,0 +1,1 @@
+{"fid50k": 40.80817405397477, "samples": 50000, "weights": "EMA", "sampler": "Euler-Maruyama", "steps": 250, "cfg": 1, "reference": "VIRTUAL_imagenet256_labeled.npz", "global_seed": 0, "world_size": 2, "per_gpu_batch": 256, "path_type": "linear", "checkpoint_step": 100000}

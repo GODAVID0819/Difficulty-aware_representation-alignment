@@ -1,0 +1,123 @@
+{
+  "slurm_job": 25844780,
+  "source_revisions": {
+    "iREPA": "99ad4ac234efe8de52ce157120f72856e836d09f",
+    "Patch Forcing": "82554948508424db2667b07e0ffb6828cec7c129"
+  },
+  "checkpoints": {
+    "sit-xl-2-dinov2-vit-b-irepa.pt": {
+      "sha256": "1cb1243a515f608583423a20d4a8678f4ab4304e26648803dc7bde37af91fcb3",
+      "source": "https://huggingface.co/REPA-E/iREPA-collections/blob/f2680c5d6a1cd05d335edb44418ca99d3b0d6b0a/exps_irepa_400k/sit-xl-2-dinov2-vit-b-irepa/checkpoints/0100000.pt",
+      "local_equals_remote": true
+    },
+    "sit-xl-2-dinov2-vit-b-repa.pt": {
+      "sha256": "480364c7c120e571c096f88dcb8dfdf6efd859dd2bbd177a4dfaf0b9e57c5131",
+      "source": "https://huggingface.co/REPA-E/iREPA-collections/blob/f2680c5d6a1cd05d335edb44418ca99d3b0d6b0a/exps_irepa_400k/sit-xl-2-dinov2-vit-b-repa/checkpoints/0100000.pt",
+      "local_equals_remote": true
+    },
+    "sit-xl-2-mocov3-vit-b-irepa.pt": {
+      "sha256": "8da36d22d5f888a6fb13c7d9e765277bfe18df44a823e665716049527dc047bc",
+      "source": "https://huggingface.co/REPA-E/iREPA-collections/blob/f2680c5d6a1cd05d335edb44418ca99d3b0d6b0a/exps_irepa_400k/sit-xl-2-mocov3-vit-b-irepa/checkpoints/0100000.pt",
+      "local_equals_remote": true
+    },
+    "sit-xl-2-mocov3-vit-b-repa.pt": {
+      "sha256": "51d5405cc8c610d41d0a541caf16e4eddb1d5522a67f2ffa47fa801ac9f78a2e",
+      "source": "https://huggingface.co/REPA-E/iREPA-collections/blob/f2680c5d6a1cd05d335edb44418ca99d3b0d6b0a/exps_irepa_400k/sit-xl-2-mocov3-vit-b-repa/checkpoints/0100000.pt",
+      "local_equals_remote": true
+    },
+    "pft-b.ckpt": {
+      "sha256": "941eeaf3a9c19639b57b22542614e6bd006b69f58437e825aedbd1baee188b57",
+      "source": "https://ommer-lab.com/files/pft/pft-b_step400k_ema.ckpt",
+      "local_equals_remote": true
+    },
+    "sdvae-ft-mse-f8d4-latents-stats.pt": {
+      "sha256": "5e9e42b7d12764372c38644ad520a1ff254bed01fcb6b6c57f75917cee247449",
+      "source": "https://huggingface.co/REPA-E/iREPA-collections/blob/f2680c5d6a1cd05d335edb44418ca99d3b0d6b0a/pretrained_models/sdvae-ft-mse-f8d4-latents-stats.pt",
+      "local_equals_remote": true
+    },
+    "sdvae-ft-mse-f8d4.pt": {
+      "sha256": "db2202ed373c6a28e59f4ab1f9d5043774ac1e71a3cecb3f806cba2f5ca95d0a",
+      "source": "https://huggingface.co/REPA-E/iREPA-collections/blob/f2680c5d6a1cd05d335edb44418ca99d3b0d6b0a/pretrained_models/sdvae-ft-mse-f8d4.pt",
+      "local_equals_remote": true
+    },
+    "sd-vae-ft-ema/diffusion_pytorch_model.safetensors": {
+      "sha256": "32db726da04f06c1b6b14c0043ce115cc87a501482945c5add89a40d838fcb46",
+      "source": "https://huggingface.co/stabilityai/sd-vae-ft-ema/blob/f04b2c4b98319346dad8c65879f680b1997b204a/diffusion_pytorch_model.safetensors",
+      "local_equals_remote": true
+    }
+  },
+  "replay": {
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "torch": "2.8.0+cu128",
+    "sit-xl-2-dinov2-vit-b-irepa": {
+      "weights": {
+        "identical_state_tensors": 292,
+        "unused_training_keys": [
+          "projectors.0.projection_layer.bias",
+          "projectors.0.projection_layer.weight"
+        ]
+      },
+      "fp32_tf32": {
+        "mae_0_255": 0.0,
+        "max_0_255": 0,
+        "identical_fraction": 1.0
+      },
+      "class_ids": [
+        164,
+        230,
+        943,
+        474
+      ],
+      "bf16_autocast": {
+        "mae_0_255": 1.5513839721679688,
+        "max_0_255": 161,
+        "identical_fraction": 0.42066319783528644
+      },
+      "archived_cfg1_replay": {
+        "mae_0_255": 0.0558449849486351,
+        "max_0_255": 6,
+        "identical_fraction": 0.9446257920577852
+      }
+    },
+    "pft-b": {
+      "weights": {
+        "identical_state_tensors": 132,
+        "unused_training_keys": []
+      },
+      "fp32_tf32": {
+        "mae_0_255": 0.04068056866526604,
+        "max_0_255": 13,
+        "identical_fraction": 0.9607421043591257
+      },
+      "class_ids": [
+        207,
+        360,
+        387,
+        974,
+        88,
+        979,
+        417,
+        279
+      ],
+      "bf16_autocast": {
+        "mae_0_255": 0.5377618074417114,
+        "max_0_255": 138,
+        "identical_fraction": 0.6706147982743728
+      },
+      "archived_cfg1_replay": {
+        "mae_0_255": 0.30855679512023926,
+        "max_0_255": 34,
+        "identical_fraction": 0.7662417832383674
+      }
+    }
+  },
+  "outputs": {
+    "iREPA": "official-irepa.png",
+    "Patch Forcing": "official-pft.png"
+  },
+  "settings": {
+    "iREPA": "SiT-XL/2 DINOv2-B iREPA EMA at step 100000, four random classes, seed 0, SDE 250 steps, CFG 4.",
+    "Patch Forcing": "PFT-B EMA at step 400000, eight upstream demo classes, seed 0, dual-loop 100 outer x 4 inner, CFG 4.",
+    "replay": "Local evaluation loader, same GPU and seed, matched labels, initial noise, SDE noise, step count and CFG. PFT local replay disables model compilation. Pixel errors compare RGB bytes, 0 to 255. PFT includes grid padding."
+  }
+}

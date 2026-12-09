@@ -1,0 +1,5 @@
+# ImageNet SiT-XL/2 block-8 LDS pilot
+
+Run the three seed-0 arms with weights 0, 0.05 and 0.20 for 128 optimizer updates. Each update uses 256 examples (32 microbatches of 8), a common shuffled ImageNet training order, 256-pixel ADM center crops and the official frozen SD-VAE posterior and normalization. Training uses BF16 SiT forwards, linear uniform-time velocity matching, AdamW at 1e-4, gradient clipping at 1 and EMA 0.9999. The raw eighth block output has 16×16 tokens. Mean cosine at Manhattan distance 1 minus mean cosine at distance ≥6 is maximized in the two regularized arms.
+
+Pilot outputs are under `runs/20261207_pilot/<weight>/`. Run `bash submit.sh <weight> <account> <partitions>` on the login node to submit an arm and its interruption monitor. Inspect fixed-input validation at steps 0, 1, 32, 64, 96 and 128. The validation uses posterior means for the same 128 held-out images, fixed noise at t=0.1, 0.5 and 0.9, and independent permutations across eight images at each grid position. The curves use velocity MSE. Compare changes in LDS, shuffled LDS and MSE against vanilla before choosing regularization strengths for 100K. gFID is a main-run endpoint.

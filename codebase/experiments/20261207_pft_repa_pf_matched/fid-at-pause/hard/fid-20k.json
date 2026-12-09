@@ -1,0 +1,11 @@
+{
+  "hard": {
+    "step": 61824,
+    "samples": 20000,
+    "weights": "ema",
+    "sampler": "EulerPF",
+    "nfe": 100,
+    "cfg": 1,
+    "fid20k": 65.82731895368829
+  }
+}

@@ -7,7 +7,9 @@ The first controlled comparison uses the same Patch Forcing B backbone and
 ImageNet-256 training setup with either no alignment or uniform REPA-style
 alignment to clean-image DINOv2-B patch features.
 
-## Current implementation
+The supported Python package, training and evaluation commands, and dated experiments live in [codebase/](codebase/README.md). The original Patch Forcing setup below documents the earlier reproduction workflow.
+
+## Original implementation
 
 | Run | Config | Alignment |
 | --- | --- | --- |

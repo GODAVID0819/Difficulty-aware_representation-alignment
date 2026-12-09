@@ -1,0 +1,38 @@
+{
+  "hard": {
+    "step": 61824,
+    "samples": 20000,
+    "weights": "ema",
+    "sampler": "EulerPF",
+    "nfe": 100,
+    "cfg": 1,
+    "fid20k": 65.82731895368829
+  },
+  "uniform": {
+    "step": 61889,
+    "samples": 20000,
+    "weights": "ema",
+    "sampler": "EulerPF",
+    "nfe": 100,
+    "cfg": 1,
+    "fid20k": 66.35039327236154
+  },
+  "random": {
+    "step": 57702,
+    "samples": 20000,
+    "weights": "ema",
+    "sampler": "EulerPF",
+    "nfe": 100,
+    "cfg": 1,
+    "fid20k": 70.20400678933595
+  },
+  "easy": {
+    "step": 57885,
+    "samples": 20000,
+    "weights": "ema",
+    "sampler": "EulerPF",
+    "nfe": 100,
+    "cfg": 1,
+    "fid20k": 71.66060794671597
+  }
+}

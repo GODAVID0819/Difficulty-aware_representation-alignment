@@ -1,0 +1,1 @@
+{"fid50k": 168.73551528485052, "samples": 50000, "weights": "EMA", "sampler": "Euler-Maruyama", "steps": 250, "cfg": 1, "reference": "VIRTUAL_imagenet256_labeled.npz"}

@@ -1,3 +1,27 @@
-hpc/logs/
-patch-forcing/logs/
-**/__pycache__/
+# Model weights, checkpoints and NumPy sampling shards
+*.pt
+*.pth
+*.pth.tar
+*.ckpt
+*.safetensors
+*.npy
+*.npz
+checkpoints/
+/codebase/pretrained_model/
+
+# Local upstream checkout and legacy run artifacts
+/irepa/
+/patch-forcing/runs/
+
+# Training logs, caches and transient experiment state
+/hpc/logs/
+/patch-forcing/logs/
+__pycache__/
+*.pyc
+*.log
+slurm-*.out
+/codebase/experiments/**/mpl/
+/codebase/experiments/**/*.lock
+/codebase/experiments/**/*.partial
+/codebase/experiments/**/*.paused
+/codebase/experiments/**/jobs.tsv

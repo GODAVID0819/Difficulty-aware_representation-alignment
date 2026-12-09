@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "diffusion-alignment"
+version = "0.1.0"
+description = "ImageNet diffusion backbones and representation alignment"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.1", "torchvision", "timm==1.0.17", "numpy", "einops"]
+
+[project.optional-dependencies]
+training = ["diffusers", "transformers", "accelerate"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["diffusion_alignment*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+diffusion_alignment = ["licenses/*.txt"]

@@ -1,0 +1,11 @@
+{
+  "uniform": {
+    "step": 61889,
+    "samples": 20000,
+    "weights": "ema",
+    "sampler": "EulerPF",
+    "nfe": 100,
+    "cfg": 1,
+    "fid20k": 66.35039327236154
+  }
+}

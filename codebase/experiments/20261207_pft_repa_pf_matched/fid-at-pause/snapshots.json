@@ -1,0 +1,22 @@
+{
+  "uniform": {
+    "step": 61889,
+    "source": "uniform/step-061889.pt",
+    "weights": "ema"
+  },
+  "hard": {
+    "step": 61824,
+    "source": "hard/step-061824.pt",
+    "weights": "ema"
+  },
+  "easy": {
+    "step": 57885,
+    "source": "easy/step-057885.pt",
+    "weights": "ema"
+  },
+  "random": {
+    "step": 57702,
+    "source": "random/step-057702.pt",
+    "weights": "ema"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "step": 20000,
+  "checkpoint": "step-020000.pt",
+  "ema_rate": 0,
+  "policy": "uniform"
+}

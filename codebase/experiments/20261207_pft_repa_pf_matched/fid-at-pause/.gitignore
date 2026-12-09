@@ -1,0 +1,7 @@
+*.pt
+*.log
+*.lock
+*/rgb-*.npy
+*/features-*.npy
+*/worker.lock
+*/mpl/

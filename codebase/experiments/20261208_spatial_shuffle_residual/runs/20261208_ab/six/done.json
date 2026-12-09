@@ -1,0 +1,56 @@
+[
+  {
+    "model": "Vanilla SiT",
+    "original": 0.11740751564502716,
+    "shuffled": 0.07977823913097382,
+    "drop": 0.037629272788763046,
+    "template": 0.1143655776977539,
+    "residual": 0.11920483410358429,
+    "residual_minus_vanilla": 0.0
+  },
+  {
+    "model": "DINOv2",
+    "original": 0.3917773365974426,
+    "shuffled": 0.11256106942892075,
+    "drop": 0.27921628952026367,
+    "template": 0.7652015089988708,
+    "residual": 0.34926140308380127,
+    "residual_minus_vanilla": 0.23005658492911607
+  },
+  {
+    "model": "PE-Core-G",
+    "original": 0.07920973002910614,
+    "shuffled": 0.010373281314969063,
+    "drop": 0.06883645057678223,
+    "template": 0.013218045234680176,
+    "residual": 0.13362304866313934,
+    "residual_minus_vanilla": 0.014418210368603468
+  },
+  {
+    "model": "REPA SiT",
+    "original": 0.258961021900177,
+    "shuffled": 0.0657515600323677,
+    "drop": 0.1932094693183899,
+    "template": 0.16566389799118042,
+    "residual": 0.29260289669036865,
+    "residual_minus_vanilla": 0.17339804826769978
+  },
+  {
+    "model": "iREPA SiT",
+    "original": 0.5479258298873901,
+    "shuffled": 0.08268873393535614,
+    "drop": 0.4652370512485504,
+    "template": 0.5624711513519287,
+    "residual": 0.547827959060669,
+    "residual_minus_vanilla": 0.428623158368282
+  },
+  {
+    "model": "LDS-supervised SiT",
+    "original": 1.1007136106491089,
+    "shuffled": 1.098058819770813,
+    "drop": 0.002654777839779854,
+    "template": 1.1169525384902954,
+    "residual": 0.24551047384738922,
+    "residual_minus_vanilla": 0.12630565674044192
+  }
+]

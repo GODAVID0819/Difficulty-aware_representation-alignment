@@ -5,12 +5,14 @@ import torch
 from jutils import exists, freeze
 
 from patch_flow.diagonal_gaussian import DiagonalGaussian
-from patch_flow.repa import repa_loss
+from patch_flow.repa import patch_weights, repa_loss
 from patch_flow.trainer import LatentPatchForcingTrainer, instantiate_if_needed
 
 
 class REPAPatchForcingTrainer(LatentPatchForcingTrainer):
-    def __init__(self, *args, teacher, repa_weight: float = 0.5, **kwargs):
+    weighting = staticmethod(patch_weights)
+
+    def __init__(self, *args, teacher, repa_weight: float = 0.5, patch_policy="uniform", **kwargs):
         super().__init__(*args, **kwargs)
         if repa_weight < 0:
             raise ValueError("repa_weight must be nonnegative")
@@ -18,6 +20,7 @@ class REPAPatchForcingTrainer(LatentPatchForcingTrainer):
         freeze(self.teacher)
         self.teacher.eval()
         self.repa_weight = repa_weight
+        self.patch_policy = patch_policy
         if not hasattr(self.model, "projector"):
             raise ValueError("REPA training requires a model with a projector")
 
@@ -37,7 +40,8 @@ class REPAPatchForcingTrainer(LatentPatchForcingTrainer):
         sigma_theta = torch.exp(0.5 * logvar_theta)
         sigma_loss = DiagonalGaussian(mean=vt.detach(), std=sigma_theta).nll(ut).mean()
         targets = self.teacher(images)
-        alignment_loss = repa_loss(projected, targets)
+        weights = self.weighting(logvar_theta, t, self.flow.patch_size, self.patch_policy)
+        alignment_loss = repa_loss(projected, targets, weights)
 
         loss = flow_loss + self.uncertainty_weight * sigma_loss + self.repa_weight * alignment_loss
         loss_dict = {

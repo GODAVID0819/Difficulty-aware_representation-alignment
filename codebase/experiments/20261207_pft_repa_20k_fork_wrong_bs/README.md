@@ -1,0 +1,7 @@
+# PFT-B with a shared 20k uniform REPA checkpoint
+
+The from-scratch ImageNet run continues from the previous uniform checkpoint at update 2,000. The seed file in this directory is a hard link to `hpc/logs/pft-patch-weighting-v1/uniform/step-002000.pt`. It contains the online student and projector, AdamW state and learning-rate scheduler. The batch size is 16 and the learning rate after the original 1k LR warmup is 1e-4. EMA is disabled throughout.
+
+Uniform REPA continues through step 20,000, including a reference evaluation at that step. Four independent single-GPU branches then restore exactly that checkpoint and optimizer state. Hard, easy, random and uniform use the original matched timestep groups, images, augmentation and diffusion draws. Each branch runs to 100,000 total updates. Paired evaluations at 30k, 50k and 100k use the original 1,000 validation images, three flow times, block-4 LDS and FID-1k sampling protocol.
+
+Run `python3 control.py` from this directory to submit or reconcile the run. The warmup monitor submits the four worker/monitor pairs after the 20k checkpoint and evaluation are complete. Each row in `jobs.tsv` records stage, attempt, worker, monitor, account and GPU partition. Workers checkpoint every 1,000 updates and retain the last two and milestone checkpoints. Each stage reuses its sampling shards on restart. Results are in `evaluation/step-NNNNNN/`, and the final comparison is in `summary.json`.

@@ -1,0 +1,50 @@
+[
+  {
+    "weight": 0.0,
+    "fid_10k": 37.239007224347006,
+    "reference": "/projects/rps/dff6142/fouheylab/rw3544/Diffusion/Difficulty-aware_representation-alignment/codebase/experiments/20261208_sit_lds_fid50k/runs/20261208_fid50k/real/moments.pt",
+    "samples": 10000,
+    "checkpoint_step": 110000,
+    "weights": "EMA",
+    "sampler": "Euler-Maruyama",
+    "steps": 250,
+    "cfg": 1,
+    "delta_vs_zero": 0.0
+  },
+  {
+    "weight": 0.01,
+    "fid_10k": 37.15190981712044,
+    "reference": "/projects/rps/dff6142/fouheylab/rw3544/Diffusion/Difficulty-aware_representation-alignment/codebase/experiments/20261208_sit_lds_fid50k/runs/20261208_fid50k/real/moments.pt",
+    "samples": 10000,
+    "checkpoint_step": 110000,
+    "weights": "EMA",
+    "sampler": "Euler-Maruyama",
+    "steps": 250,
+    "cfg": 1,
+    "delta_vs_zero": -0.08709740722656534
+  },
+  {
+    "weight": 0.05,
+    "fid_10k": 38.02256430788111,
+    "reference": "/projects/rps/dff6142/fouheylab/rw3544/Diffusion/Difficulty-aware_representation-alignment/codebase/experiments/20261208_sit_lds_fid50k/runs/20261208_fid50k/real/moments.pt",
+    "samples": 10000,
+    "checkpoint_step": 110000,
+    "weights": "EMA",
+    "sampler": "Euler-Maruyama",
+    "steps": 250,
+    "cfg": 1,
+    "delta_vs_zero": 0.7835570835341059
+  },
+  {
+    "weight": 0.2,
+    "fid_10k": 37.70107070086004,
+    "reference": "/projects/rps/dff6142/fouheylab/rw3544/Diffusion/Difficulty-aware_representation-alignment/codebase/experiments/20261208_sit_lds_fid50k/runs/20261208_fid50k/real/moments.pt",
+    "samples": 10000,
+    "checkpoint_step": 110000,
+    "weights": "EMA",
+    "sampler": "Euler-Maruyama",
+    "steps": 250,
+    "cfg": 1,
+    "delta_vs_zero": 0.4620634765130376
+  }
+]

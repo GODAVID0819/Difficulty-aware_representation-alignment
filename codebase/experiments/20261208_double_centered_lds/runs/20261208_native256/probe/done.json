@@ -1,0 +1,14 @@
+{
+  "gpu": "NVIDIA H200",
+  "capacity_gib": 139.7930908203125,
+  "batch": 256,
+  "optimizer_at_start": 99961,
+  "accumulation_steps": 1,
+  "activation_checkpointing": false,
+  "success": true,
+  "mse": 0.7706787586212158,
+  "lds": 0.15155182778835297,
+  "grad_norm": 0.0973873883485794,
+  "peak_allocated_gib": 108.98759603500366,
+  "peak_reserved_gib": 110.31640625
+}

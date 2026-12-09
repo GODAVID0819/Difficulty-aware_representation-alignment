@@ -1,0 +1,10 @@
+{
+  "checkpoint_step": 66500,
+  "fid5k": 64.87974009086906,
+  "samples": 5000,
+  "weights": "EMA",
+  "sampler": "Euler-Maruyama",
+  "steps": 250,
+  "cfg": 1,
+  "reference": "VIRTUAL_imagenet256_labeled.npz"
+}

@@ -1,0 +1,67 @@
+{
+  "target": "patch_flow.trainer_repa.REPAPatchForcingTrainer",
+  "params": {
+    "model": {
+      "target": "patch_flow.models.pf_transformer_repa.REPAPatchForcingDiT",
+      "params": {
+        "in_channels": 4,
+        "input_size": 32,
+        "depth": 12,
+        "hidden_size": 768,
+        "patch_size": 2,
+        "num_heads": 12,
+        "num_classes": 1000,
+        "compile": false,
+        "predict_uncertainty": true,
+        "encoder_depth": 4,
+        "z_dim": 768,
+        "projector_dim": 2048
+      }
+    },
+    "first_stage": {
+      "name": "FrozenDiffusersVAE",
+      "target": "patch_flow.first_stage.FrozenDiffusersVAE",
+      "params": {
+        "model_name": "/scratch/rw3544/imagenet-repro-dec05/assets/sd-vae-ft-ema"
+      }
+    },
+    "teacher": {
+      "target": "patch_flow.repa.DinoV2Teacher",
+      "params": {
+        "model_name": "facebook/dinov2-base",
+        "hub_repo": "/scratch/rw3544/imagenet-repro-dec05/torch/hub/facebookresearch_dinov2_main",
+        "checkpoint": "/scratch/rw3544/imagenet-repro-dec05/assets/dinov2_vitb14_pretrain.pth"
+      }
+    },
+    "flow": {
+      "target": "patch_flow.flow_pf.PatchFlowForcing",
+      "params": {
+        "patch_size": 2,
+        "timestep_sampler": {
+          "target": "patch_flow.timestep_schedules.LogitNormalTruncatedGaussian",
+          "params": {
+            "std": 0.6,
+            "loc": 0.7,
+            "scale": 1.0
+          }
+        }
+      }
+    },
+    "lr": 0.0001,
+    "weight_decay": 0.0,
+    "ema_rate": 0,
+    "lr_scheduler_cfg": {
+      "name": "constant",
+      "target": "jutils.nn.lr_schedulers.get_constant_schedule_with_warmup",
+      "params": {
+        "num_warmup_steps": 1000
+      }
+    },
+    "uncertainty_weight": 0.01,
+    "repa_weight": 0.5,
+    "sample_kwargs": {
+      "num_steps": 50,
+      "progress": false
+    }
+  }
+}

@@ -1,0 +1,157 @@
+# Confirmed training recipe. Step numbers count completed optimizer updates.
+status: submitted
+reference:
+  experiment: CompVis/patch-forcing/configs/experiment/imnet-pft-b.yaml
+  paper: https://arxiv.org/html/2604.19141v1
+  paper_comparison: "B/2 REPA learning curves in Figure S3"
+  local_upstream_snapshot: 34acba2
+  local_repa_extension_commit: 04b51ce
+  jutils_commit: 287170093a926df3ab9726d3c326da22edb88ebe
+  released_schedule_updates: 400000
+  paper_ema_decay: 0.9999
+schedule:
+  initial_student: random
+  independent_training_seeds: [2025]
+  rank_seed: 2025_plus_rank
+  shared_uniform_updates: 20000
+  first_policy_update: 20001
+  comparison_endpoint: 100000
+  paper_length_candidate_endpoint: 400000
+  extend_to_400k: requires_separate_decision
+  checkpoint_every: 10000
+  save_last: true
+  save_on_preemption_at_completed_update: true
+  restore: [online_student_and_projector, ema_student_and_projector, optimizer, lr_scheduler, step, per_rank_rng, next_data_position]
+  ema_decay: 0.9999
+  ema_init: copy_online_at_step_zero
+  ema_update: once_after_each_completed_optimizer_step_including_shared_warmup
+  checkpoint_weights: [online, ema]
+  evaluation_weights: ema
+execution:
+  profiles:
+    - {world_size: 4, per_rank_batch: 64, accumulation: 1}
+    - {world_size: 2, per_rank_batch: 64, accumulation: 2}
+    - {world_size: 1, per_rank_batch: 64, accumulation: 4}
+  memory_fallback: {per_rank_batch_choices: [32, 16], accumulation: "256 / (world_size * per_rank_batch)"}
+  profile_selection: use_queue_availability_and_measured_memory_then_reuse_selected_profile_across_forks
+  global_batch: 256
+  nodes_per_worker: 1
+  allowed_gpu_types: [L40S, A100, H200, B200]
+  hardware_matching: same_gpu_model_memory_and_software_across_arms
+  precision: bf16-mixed
+  cuda_matmul_tf32: true
+  cudnn_tf32: true
+  compile_model_blocks: true
+  ddp: {find_unused_parameters: false, gradient_as_bucket_view: true, bucket_cap_mb: 100, broadcast_buffers: true}
+  deepspeed_stage: 0
+  cuda_prefetch: false
+  train_log_every_updates: 1
+  watch: paired_slurm_monitor_and_worker_per_stage
+data:
+  name: ImageNet-1K_ILSVRC2012_class_conditional
+  samples: {train: 1281167, validation: 50000}
+  classes: 1000
+  reader: verified_SquashFS_JPEGs_in_original_shard_order_with_WebDataset_shuffle
+  shard_keys: [jpeg, cls]
+  train_shard_shuffle: true
+  train_sample_shuffle_buffer: 100
+  validation_shuffle_buffer: 0
+  workers_per_rank: {train: 4, validation: 1}
+  validation_per_rank_batch: 32
+  validation_global_images_per_check: 5120  # PF 4-rank configuration: 4 * 32 * 40
+  validation_every_updates: 10000
+  sanity_batches: 0
+  transforms_in_order: [to_tensor, normalize_to_minus1_plus1, train_only_horizontal_flip_p0.5, resize_short_edge_256_bilinear_antialias, center_crop_256]
+  training_loader: use_the_same_shuffle_and_augmentation_recipe_in_each_arm
+  shard_manifest: prepare_from_original_image_bytes_and_freeze_hashes_and_class_mapping
+vae:
+  model: VAE_F8D4
+  checkpoint: sdvae-ft-mse-f8d4.pt
+  pf_reference_encoding: posterior_mode
+  encoding: posterior_sample
+  encoding_call: "vae.encode(image).sample()"
+  training_sampling: fresh_standard_normal_tensor_for_every_image_presentation
+  training_rng: normal_per_process_rng_restored_from_checkpoint_and_advanced_by_sample
+  normalization_convention: iREPA_per_channel
+  normalization_stats: sdvae-ft-mse-f8d4-latents-stats.pt
+  normalization_stats_sha256: 5e9e42b7d12764372c38644ad520a1ff254bed01fcb6b6c57f75917cee247449
+  normalization: "(z_sample - latents_bias) * latents_scale, broadcast [1, 4, 1, 1]"
+  frozen: true
+  sampling_decoder: sdvae-ft-mse-f8d4.pt
+  decode_call: "vae.decode(latent / latents_scale + latents_bias).sample"
+model:
+  name: PFT-B/2
+  latent_shape: [4, 32, 32]
+  patch_size: 2
+  token_grid: [16, 16]
+  depth: 12
+  width: 768
+  heads: 12
+  mlp_ratio: 4.0
+  positional_embedding: fixed_2d_sincos
+  conditioning: per_patch_time_adaLN_and_class
+  class_dropout: 0.1
+  outputs: [velocity_4_channels, log_variance_1_channel]
+  initialization: upstream_PFT_REPA_constructor
+flow:
+  path: linear_noise_at_0_clean_at_1
+  noise: standard_normal
+  velocity_target: clean_minus_noise
+  timestep_sampler: LogitNormalTruncatedGaussian
+  tmax_logit_normal: {loc: 0.7, scale: 1.0}
+  sigma: 0.6
+  effective_sigma: min(tmax/2,sigma)
+  negative_time_reset: independent_uniform_0_to_tmax
+objective:
+  velocity_mse_weight: 1.0
+  gaussian_nll_weight: 0.01
+  nll_mean: detached_predicted_velocity
+  repa_global_weight: 0.5
+  repa_loss: mean_over_batch_and_patches_of_negative_weighted_cosine
+  teacher: frozen_eval_DINOv2_ViT-B14
+  teacher_input: same_clean_augmented_RGB_crop_bicubic_to_224
+  teacher_range_and_norm: "rescale [-1,1] to [0,1], clamp, ImageNet mean/std"
+  teacher_pixel_mean: [0.485, 0.456, 0.406]
+  teacher_pixel_std: [0.229, 0.224, 0.225]
+  teacher_target: final_normalized_patch_tokens_without_CLS
+  student_tap_one_indexed: 8
+  student_tap_basis: confirmed_upstream_model_class_default
+  projector: [768, 2048, 2048, 768]
+  projector_activation: SiLU_between_linear_layers
+  alignment_variant: standard_REPA
+optimizer:
+  name: AdamW
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  weight_decay: 0.0
+  lr: 1.0e-4
+  warmup: linear_1000_optimizer_updates
+  after_warmup: constant
+  global_grad_clip_norm: 1.0
+policy:
+  difficulty: stopgrad_mean_logvar_over_2x2_latent_patch_from_current_online_arm
+  groups: sort_256_patches_by_t_within_image_then_split_into_16_groups_of_16
+  score_tie_order: stable_within_group
+  uniform: {all: 1}
+  hard: {highest_eight: 2, lowest_eight: 0}
+  easy: {highest_eight: 0, lowest_eight: 2}
+  random: {uniform_without_replacement_eight: 2, remaining_eight: 0}
+  random_selection: independent_per_presentation_image_and_group
+  mask_rng: normal_per_process_training_rng
+  mean_weight_per_group: 1.0
+evaluation:
+  paired_diagnostic_steps: [20000, 30000, 50000, 100000]
+  paired_validation: {samples_per_class: 1, classes: 1000, image_selection_seed: 6221, noise_seed: 93001}
+  paired_validation_posterior: fixed_noise_per_image_across_arms_times_and_checkpoints
+  fixed_patch_times_per_image: [0.25, 0.5, 0.75]
+  metrics: [velocity_mse, within_image_pearson_patch_logvar_vs_observed_patch_velocity_mse, block4_lds, block8_lds]
+  lds: pre_projector_tokens_cosine_near_manhattan_1_minus_far_at_least_6
+  paired_uncertainty_intervals: {kind: image_bootstrap, replicates: 2000, confidence: 0.95, seed: 6222}
+  primary_endpoint: EulerPF_ADM_FID50k_at_step_100000
+  secondary_generation_endpoint: dual_loop_ADM_FID50k_at_step_100000
+  samplers: {EulerPF: {steps: 100}, dual_loop: {outer_steps: 25, n_inner: 4, p: 0.4, patch_size: 2, mode: mean}}
+  nfe_per_sampler: 100
+  cfg: 1.0
+  generation: {seed: 0, per_rank_batch: 64, labels: uniform_random, shared_labels_and_initial_noise: true, half_precision: false, tf32: true}
+  fid_reference: ADM_VIRTUAL_imagenet256_labeled_npz
+  secondary_interpretation: report_each_arm_minus_uniform_and_hard_minus_easy

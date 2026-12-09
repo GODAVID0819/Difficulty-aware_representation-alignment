@@ -1,0 +1,68 @@
+{
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "capacity_gib": 79.2734375,
+  "steps": 50,
+  "cfg": 1,
+  "trials": [
+    {
+      "batch": 20,
+      "warmup": true,
+      "completed": 20,
+      "seconds": 4.717023955192417,
+      "stage_seconds": {
+        "sampling": 3.676269522868097,
+        "decode": 0.7714624111540616,
+        "inception": 0.2650630008429289
+      },
+      "images_per_second": 4.239961507506094,
+      "peak_allocated_gib": 7.959555149078369,
+      "peak_reserved_gib": 13.40625,
+      "failure": null
+    },
+    {
+      "batch": 20,
+      "warmup": false,
+      "completed": 256,
+      "seconds": 30.31663938704878,
+      "stage_seconds": {
+        "sampling": 27.793161172419786,
+        "decode": 2.3232199200429022,
+        "inception": 0.1968112848699093
+      },
+      "images_per_second": 8.44420770823836,
+      "peak_allocated_gib": 7.959555149078369,
+      "peak_reserved_gib": 14.658203125,
+      "failure": null
+    },
+    {
+      "batch": 256,
+      "warmup": true,
+      "completed": 256,
+      "seconds": 27.858058327343315,
+      "stage_seconds": {
+        "sampling": 23.91472419630736,
+        "decode": 3.836541292257607,
+        "inception": 0.10453051421791315
+      },
+      "images_per_second": 9.18944159682264,
+      "peak_allocated_gib": 66.97041940689087,
+      "peak_reserved_gib": 72.6875,
+      "failure": null
+    },
+    {
+      "batch": 256,
+      "warmup": false,
+      "completed": 256,
+      "seconds": 26.377692218869925,
+      "stage_seconds": {
+        "sampling": 23.95966360718012,
+        "decode": 2.3125327727757394,
+        "inception": 0.1039067362435162
+      },
+      "images_per_second": 9.70517048556902,
+      "peak_allocated_gib": 66.97041940689087,
+      "peak_reserved_gib": 67.138671875,
+      "failure": null
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "weight": 0.2,
+  "fid_10k": 37.70107070086004,
+  "reference": "/projects/rps/dff6142/fouheylab/rw3544/Diffusion/Difficulty-aware_representation-alignment/codebase/experiments/20261208_sit_lds_fid50k/runs/20261208_fid50k/real/moments.pt",
+  "samples": 10000,
+  "checkpoint_step": 110000,
+  "weights": "EMA",
+  "sampler": "Euler-Maruyama",
+  "steps": 250,
+  "cfg": 1
+}
