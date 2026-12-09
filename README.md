@@ -3,7 +3,9 @@
 研究问题：把冻结视觉编码器提供的表征对齐监督集中到难去噪的 patch，是否能改善扩散模型的生成质量？
 项目以 [Patch Forcing](https://github.com/CompVis/patch-forcing) 为基础，加入 [REPA](https://github.com/sihyun-yu/REPA) 风格的表征对齐和 patch 难度选择。
 
-**Torch 全量 ImageNet-1K 三组对照已完成 100,000 次更新。Uniform 的终点 EMA / Current FID-10K 最低，分别为 71.101 / 76.897。Hard25% 在中途部分检查点领先，终点 EMA 与随机选块相差 0.069。** [10 万步结果、学习曲线及局部诊断](docs/experiments/torch-100k/README.md)
+**最新 Torch 结果。** 保留全图 REPA 后，困难 patch 加权（Hard-W）的 100k 终点 EMA FID-10K 最低（70.785），随机加权的 Current FID-10K 最低（76.673）。配对去噪测试在追加 8–32 步时观察到按难度选块的收益，256 步时的整图优势仍不确定。下一轮计划比较随机与困难位置的图内关系监督。[实验汇总、固定例图与下一轮计划](docs/experiments/torch-weighted-probes/README.md)
+
+第一轮 Torch 全量 ImageNet-1K 比较了 Uniform 和只监督四分之一位置的 Hard25%、Random25%。该轮 Uniform 的终点 EMA / Current FID-10K 最低，分别为 71.101 / 76.897。[第一轮 10 万步结果、学习曲线及局部诊断](docs/experiments/torch-100k/README.md)
 
 较早的 Burst 初筛采用 FID-1000。五组完成两万步，四组续训至五万步；Hard25% 在当时五万步的 Current 和 EMA FID 均最低。
 

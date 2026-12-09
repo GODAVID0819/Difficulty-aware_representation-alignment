@@ -1,0 +1,42 @@
+{
+  "checkpoints": {
+    "20000": {
+      "path": "/scratch/hm2991/torch-imagenet-alignment-669ccde/patch-forcing/logs/nyu-torch/imnet-pft-b-repa/alignment-25881870-train-imnet-pft-b-repa/2026-12-07/25881870/checkpoints/step020000.ckpt",
+      "bytes": 2981154638
+    },
+    "60000": {
+      "path": "/scratch/hm2991/torch-imagenet-alignment-669ccde/patch-forcing/logs/nyu-torch/imnet-pft-b-repa/alignment-25881870-train-imnet-pft-b-repa/2026-12-07/25881870/checkpoints/step060000.ckpt",
+      "bytes": 2981154638
+    },
+    "100000": {
+      "path": "/scratch/hm2991/torch-imagenet-alignment-669ccde/results/torch/alignment-25881870-train-imnet-pft-b-repa/imnet-pft-b-repa/checkpoints/step100000.ckpt",
+      "bytes": 2981154638
+    }
+  },
+  "arms": [
+    "uniform",
+    "hard",
+    "random",
+    "matched_random",
+    "within_noise"
+  ],
+  "horizons": [
+    1,
+    8,
+    32,
+    64,
+    128,
+    256
+  ],
+  "show_updates": [
+    32,
+    128,
+    256
+  ],
+  "trials": 16,
+  "dev_images_per_trial": 128,
+  "evaluation_weights": "current",
+  "generation_steps": 50,
+  "primary": "random_minus_within_noise, mean of stages, all patches, 256 updates",
+  "code_sha256": "d1cdf88ef9e029d95eca906f6f4c233a0a417a8a2a24cc304e58491759bf5b81"
+}
