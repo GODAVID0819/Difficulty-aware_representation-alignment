@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run inside a Torch GPU sbatch. The CUDA keeper uses an existing Python env.
+# Install into the Torch scratch environment. The legacy GPU setup uses its keeper.
 set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
@@ -13,9 +13,11 @@ pft_set_cache_env
 pft_make_cache_dirs
 mkdir -p "$(dirname "$env_dir")"
 
-source "$project_root/hpc/torch/cuda_keeper.sh"
-trap stop_cuda_keeper EXIT
-start_cuda_keeper
+if [[ "${PFT_SETUP_KEEPER:-1}" == 1 ]]; then
+  source "$project_root/hpc/torch/cuda_keeper.sh"
+  trap stop_cuda_keeper EXIT
+  start_cuda_keeper
+fi
 source "$conda_sh"
 
 if [[ ! -x "$env_dir/bin/python" ]]; then

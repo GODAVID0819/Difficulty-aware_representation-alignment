@@ -38,7 +38,7 @@ def select_patch_mask(log_variance, patch_size, mode="uniform", fraction=0.25, s
 
 
 def repa_loss(student: torch.Tensor, teacher: torch.Tensor, mask=None,
-              normalization="selected") -> torch.Tensor:
+              normalization="selected", uniform_share=0.0) -> torch.Tensor:
     """Negative cosine loss; `all` keeps each selected token's full-grid weight.
 
     `selected` preserves the historical selected-token mean. `all` divides by
@@ -47,6 +47,8 @@ def repa_loss(student: torch.Tensor, teacher: torch.Tensor, mask=None,
     """
     if normalization not in {"selected", "all"}:
         raise ValueError("normalization must be 'selected' or 'all'")
+    if not 0 <= uniform_share <= 1 or (uniform_share and normalization != "selected"):
+        raise ValueError("A uniform mixture requires selected-token normalization and a share in [0, 1]")
     if student.ndim != 3 or student.shape != teacher.shape:
         raise ValueError(
             f"REPA requires matching (batch, patches, channels) tensors; "
@@ -61,7 +63,8 @@ def repa_loss(student: torch.Tensor, teacher: torch.Tensor, mask=None,
     if (counts == 0).any():
         raise ValueError("Each image must select at least one alignment patch")
     denominator = counts if normalization == "selected" else losses.shape[1]
-    return ((losses * mask).sum(dim=1) / denominator).mean()
+    selected = ((losses * mask).sum(dim=1) / denominator).mean()
+    return torch.lerp(selected, losses.mean(), uniform_share) if uniform_share else selected
 
 
 class DinoV2Teacher(nn.Module):

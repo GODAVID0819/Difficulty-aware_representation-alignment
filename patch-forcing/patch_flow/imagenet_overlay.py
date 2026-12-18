@@ -44,8 +44,10 @@ class ImageNetFolderDataset(Dataset):
 
 
 class ImageNetOverlayDataModule(DataModuleFromConfig):
-    def __init__(self, *args, validation_samples_per_class=None, validation_seed=2025, train_seed=2025, **kwargs):
+    def __init__(self, *args, validation_samples_per_class=None, validation_seed=2025, train_seed=2025,
+                 expected_training_samples=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.expected_training_samples = expected_training_samples
         self.validation_samples_per_class = validation_samples_per_class
         self.validation_seed = validation_seed
         self.train_seed = train_seed
@@ -62,6 +64,8 @@ class ImageNetOverlayDataModule(DataModuleFromConfig):
         if train_classes != val_classes:
             raise ValueError("ImageNet train and validation synset folders do not match")
         training = self.datasets["train"].images
+        if self.expected_training_samples is not None and len(training.samples) != self.expected_training_samples:
+            raise ValueError(f"Expected {self.expected_training_samples} training images, found {len(training.samples)}")
         self.training_manifest = training_dataset_manifest(training.samples, train_classes, training.root)
         if self.validation_samples_per_class is not None:
             validation = self.datasets["validation"]

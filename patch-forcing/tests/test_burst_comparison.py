@@ -81,6 +81,11 @@ class BalancedSubsetTests(unittest.TestCase):
             first = data_module.ImageNetOverlayDataModule(batch_size=2, val_batch_size=2, train=dataset,
                        validation=dataset, validation_samples_per_class=1)
             first.setup()
+            first.expected_training_samples = len(dataset) + 1
+            with self.assertRaisesRegex(ValueError, "training images"):
+                first.setup()
+            first.expected_training_samples = len(dataset)
+            first.setup()
             torch.manual_seed(123)
             order_a = torch.cat([batch["label"] for batch in first._train_dataloader()]).tolist()
             second = data_module.ImageNetOverlayDataModule(batch_size=2, val_batch_size=2, train=dataset,

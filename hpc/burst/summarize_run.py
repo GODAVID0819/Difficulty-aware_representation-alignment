@@ -93,10 +93,16 @@ def summarize(log_dir: Path, output_dir: Path, expected_steps: int):
 def write_report(output_dir: Path, suite):
     def embed(path):
         return "<img src=\"data:image/png;base64," + base64.b64encode(path.read_bytes()).decode() + "\">"
-    sections = ["<!doctype html><meta charset=\"utf-8\"><title>ImageNet 配对实验</title>",
+    settings = suite["settings"]
+    title = "ImageNet 基线与统一 REPA 配对实验"
+    description = "这是短程运行验收和成本测量。少量更新、1000 步学习率预热和 EMA 会限制样图的解释；不能据此证明方法优劣。小样本 FID 仅供调试，不是正式质量结论。两组总 loss 组成不同，应比较去噪 flow loss。"
+    if settings.get("cluster") == "torch":
+        title = "Torch ImageNet 表征对齐实验"
+        description = (f"计划训练 {settings['steps']} 次更新，使用 {settings['validation_images']} 张固定验证图。"
+                       f"每张图采样 {settings['sample_steps']} 步。下方列出本次任务所运行的方法。")
+    sections = [f"<!doctype html><meta charset=\"utf-8\"><title>{title}</title>",
                 "<style>body{font:16px system-ui;max-width:1200px;margin:40px auto;padding:0 20px}img{max-width:100%}table{border-collapse:collapse}td,th{padding:8px;border:1px solid #ccc}pre{white-space:pre-wrap}</style>",
-                "<h1>ImageNet 基线与统一 REPA 配对实验</h1>",
-                "<p>这是短程运行验收和成本测量。少量更新、1000 步学习率预热和 EMA 会限制样图的解释；不能据此证明方法优劣。小样本 FID 仅供调试，不是正式质量结论。两组总 loss 组成不同，应比较去噪 flow loss。</p>",
+                f"<h1>{title}</h1>", f"<p>{description}</p>",
                 "<p>训练 loss 沿用原训练器的记录方式：每次更新的最后一个 microbatch。完整更新的耗时由事件时间戳计算；中途验证和保存 checkpoint 也会计入墙钟耗时。</p>",
                 "<p>val/ 指标使用 EMA（如启用）；current/val/ 使用当前训练权重。启用双权重评估时，两者使用相同验证图像和随机种子；当前权重只在最终步额外评估。</p>",
                 "<p>状态：" + html.escape(suite["status"]) + "</p>",
@@ -118,7 +124,7 @@ def write_report(output_dir: Path, suite):
         for tag, file_name in summary["images"].items():
             sections.extend(["<h3>" + html.escape(tag) + "</h3>", embed(output_dir / name / file_name)])
     sections.append("<p>完整配置、固定验证清单、CSV、TensorBoard 日志和源码快照在结果目录中；checkpoint 单独打包。报告可离线打开。</p>")
-    (output_dir / "report.html").write_text("\n".join(sections))
+    (output_dir / "report.html").write_text("\n".join(sections), encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -79,15 +79,18 @@ class ContinuationTests(unittest.TestCase):
             OmegaConf.save(cfg, source / 'config.yaml')
             checkpoint50 = source / 'checkpoints/step050000.ckpt'
             torch.save(dict(global_step=50000, optimizer_states=[{}], lr_schedulers=[{}],
-                            state_dict={'ema_model.weight':torch.ones(1), 'selection_calls':torch.tensor(200000)}), checkpoint50)
+                            state_dict={'ema_model.weight':torch.ones(1), 'selection_calls':torch.tensor(199994)}), checkpoint50)
             suite = json.loads((root/'suite.json').read_text())
             suite['settings']['steps'] = 50000
             suite['runs'][experiment]['checkpoint'] = f'{experiment}/checkpoints/step050000.ckpt'
             (root/'suite.json').write_text(json.dumps(suite))
             args.steps = 100000
+            args.cluster = "torch"
             chained = root/'chained';chained.mkdir()
             _, audit = prepare_resume(source, chained, experiment, args, 'chain-test', 'new-job2')
             self.assertEqual(audit['source_step'], 50000)
+            self.assertEqual(audit['source_selection_calls'], 199994)
+            self.assertTrue(OmegaConf.load(chained/'resume_config/resumed.yaml').name.startswith('nyu-torch/'))
             self.assertEqual(audit['additional_updates'], 50000)
             args.sample_steps = 2
             with self.assertRaises(ValueError): prepare_resume(source, destination, experiment, args, "bad", "new-job")

@@ -1,0 +1,9 @@
+# @package _global_
+defaults:
+  - imnet-pft-b-repa-hard
+  - _self_
+
+name: debug/imnet256/pft-b-repa-hard-weighted
+trainer:
+  params:
+    uniform_share: 0.75

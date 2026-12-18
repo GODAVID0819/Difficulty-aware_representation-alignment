@@ -1,4 +1,4 @@
-"""Run the matched ImageNet comparison inside a one-GPU Burst allocation."""
+"""Run matched ImageNet experiments inside a single-GPU Slurm allocation."""
 
 import argparse
 from collections import Counter
@@ -20,6 +20,7 @@ from summarize_run import summarize, write_report
 DEFAULT_EXPERIMENTS = ("imnet-pft-b", "imnet-pft-b-repa")
 EXPERIMENTS = DEFAULT_EXPERIMENTS + tuple(f"imnet-pft-b-repa-{mode}" for mode in ("hard", "easy", "random"))
 EXPERIMENTS += ("imnet-pft-b-repa-hard-unscaled",)
+EXPERIMENTS += ("imnet-pft-b-repa-hard-weighted", "imnet-pft-b-repa-random-weighted")
 
 
 def uses_selector(experiment):
@@ -32,15 +33,23 @@ def write_json(path, value):
     temporary.replace(path)
 
 
-def snapshot_source(project, output):
-    result = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
-                            cwd=project, capture_output=True)
-    paths = [Path(name) for name in result.stdout.decode().split("\0") if name] if result.returncode == 0 else [
-        p.relative_to(project) for p in project.rglob("*") if p.is_file()
-    ]
+def snapshot_source(project, output, include_original_repa=True):
+    ignored = {".git", "logs", "results", "__pycache__", "assets", "docs"}
+    if not include_original_repa:
+        ignored.add("repa-original")
+    git = shutil.which("git")
+    result = subprocess.run([git, "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+                            cwd=project, capture_output=True) if git else None
+    if result and result.returncode == 0:
+        paths = [Path(name) for name in os.fsdecode(result.stdout).split("\0") if name]
+    else:
+        paths = []
+        for folder, directories, files in os.walk(project):
+            directories[:] = [name for name in directories if name not in ignored]
+            paths.extend(Path(folder, name).relative_to(project) for name in files)
     # A nested, ignored upstream clone is not returned by the parent's ls-files.
     upstream_manifest = project / "hpc/burst/repa_upstream.json"
-    if upstream_manifest.is_file():
+    if include_original_repa and upstream_manifest.is_file():
         upstream = json.loads(upstream_manifest.read_text())
         for name, digest in upstream["files"].items():
             relative = Path("repa-original") / name
@@ -50,7 +59,7 @@ def snapshot_source(project, output):
             paths.append(relative)
     with tarfile.open(output / "source.tar.gz", "w:gz") as archive:
         for relative in sorted(set(paths)):
-            if any(part in {".git", "logs", "results", "__pycache__", "assets", "docs"} for part in relative.parts):
+            if ignored.intersection(relative.parts):
                 continue
             path = project / relative
             if path.is_file() and not path.is_symlink() and (
@@ -58,10 +67,14 @@ def snapshot_source(project, output):
                 or path.name in {".gitignore", ".gitattributes", "LICENSE"}
             ):
                 archive.add(path, arcname=str(relative))
-    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=project, capture_output=True, text=True)
-    status = subprocess.run(["git", "status", "--short"], cwd=project, capture_output=True, text=True)
-    return {"git_revision": revision.stdout.strip() or None, "git_status": status.stdout,
-            "source_sha256": hashlib.sha256((output / "source.tar.gz").read_bytes()).hexdigest()}
+    metadata = {"git_revision": None, "git_status": None,
+                "source_sha256": hashlib.sha256((output / "source.tar.gz").read_bytes()).hexdigest()}
+    if result and result.returncode == 0:
+        metadata["git_revision"] = subprocess.run([git, "rev-parse", "HEAD"], cwd=project, capture_output=True,
+                                                  text=True).stdout.strip() or None
+        metadata["git_status"] = subprocess.run([git, "status", "--short"], cwd=project, capture_output=True,
+                                                text=True).stdout
+    return metadata
 
 
 def collect_run(log_dir, destination, steps, experiment, compare_current_ema=False):
@@ -98,6 +111,8 @@ def collect_run(log_dir, destination, steps, experiment, compare_current_ema=Fal
         if summary["scalars"].get(prefix + "fid_fp32", {}).get("last") != 1:
             raise RuntimeError("FP32 FID verification missing")
     if uses_selector(experiment):
+        if experiment.endswith("-weighted") and summary["scalars"].get("train/alignment_uniform_share", {}).get("last") != 0.75:
+            raise RuntimeError("Weighted run did not use a 75% uniform loss share")
         if summary["scalars"].get("train/selection_count", {}).get("last") != 64:
             raise RuntimeError("Selector did not use exactly 64 of 256 patches")
         if summary["scalars"].get("train/selection_active", {}).get("last") != 1:
@@ -164,13 +179,18 @@ def prepare_resume(source, destination, experiment, args, suite_id, job_id):
         raise ValueError("Incomplete checkpoint continuation state")
     if not any(name.startswith("ema_model.") for name in saved["state_dict"]):
         raise ValueError("EMA checkpoint state missing")
-    if "-repa" in experiment and int(saved["state_dict"]["selection_calls"]) != 4 * step:
-        raise ValueError("Unexpected source selector counter")
+    selection_calls = None
+    if "-repa" in experiment:
+        selection_calls = int(saved["state_dict"]["selection_calls"])
+        # Accelerate may flush a partial accumulation at the end of an epoch.
+        # Audit the restored microbatch counter against the actual saved value.
+        if not step <= selection_calls <= args.grad_accum * step:
+            raise ValueError("Unexpected source selector counter")
     del saved
     cfg = OmegaConf.load(source / "config.yaml")
     if cfg.train_params.max_steps != step or cfg.load_weights is not None:
         raise ValueError("Exported config does not match the source checkpoint")
-    cfg.name = f"nyu-burst/{experiment}/{suite_id}"
+    cfg.name = f"nyu-{getattr(args, 'cluster', 'burst')}/{experiment}/{suite_id}"
     cfg.slurm_id = job_id
     cfg.resume_checkpoint = str(checkpoint)
     cfg.load_strict = True
@@ -183,6 +203,7 @@ def prepare_resume(source, destination, experiment, args, suite_id, job_id):
     config_dir.mkdir()
     OmegaConf.save(cfg, config_dir / "resumed.yaml")
     metadata = {"source_run": str(source), "checkpoint": str(checkpoint), "source_step": step,
+                "source_selection_calls": selection_calls,
                 "target_step": args.steps, "additional_updates": args.steps - step,
                 "validation_sha256": previous["validation_sha256"],
                 "restart_policy": "model/EMA/Adam/scheduler/selection counter continue; restore saved main-process RNG if available; data order restarts"}
@@ -193,7 +214,7 @@ def prepare_resume(source, destination, experiment, args, suite_id, job_id):
 def run_comparison(args):
     job_id = os.environ.get("SLURM_JOB_ID")
     if not job_id:
-        raise RuntimeError("Run inside the Burst GPU allocation")
+        raise RuntimeError("Run inside a Slurm GPU allocation")
     if getattr(args, "resume_run", None) and len(args.experiments) != 1:
         raise ValueError("Resume requires exactly one experiment")
     if args.selection_warmup < 0 or len(set(args.experiments)) != len(args.experiments):
@@ -212,7 +233,7 @@ def run_comparison(args):
     if not re.fullmatch(r"[A-Za-z0-9_-]+", suite_id):
         raise ValueError("run_id may contain only letters, digits, underscores and hyphens")
     project = args.project_root.resolve()
-    output = project / "results" / "burst" / suite_id
+    output = project / "results" / args.cluster / suite_id
     output.mkdir(parents=True, exist_ok=False)
     suite = {"status": "running", "job_id": job_id, "settings": vars(args).copy(), "runs": {}}
     suite["settings"]["project_root"] = str(project)
@@ -225,7 +246,7 @@ def run_comparison(args):
                               fid_precision="float32", generator_precision="bf16-mixed")
     write_json(output / "suite.json", suite)
     try:
-        suite["source"] = snapshot_source(project, output)
+        suite["source"] = snapshot_source(project, output, include_original_repa=args.cluster == "burst")
         with (output / "environment.txt").open("w") as stream:
             stream.write(sys.version + "\n")
             stream.flush()
@@ -241,7 +262,7 @@ def run_comparison(args):
             write_json(output / "suite.json", suite)
             command = [sys.executable, "-u", "train.py", f"experiment={experiment}",
                        "data=imagenet256_overlay", "autoencoder=sd_ae_hf",
-                       f"name=nyu-burst/{experiment}/{suite_id}", f"slurm_id={job_id}",
+                       f"name=nyu-{args.cluster}/{experiment}/{suite_id}", f"slurm_id={job_id}",
                        "model.params.compile=false", "train_params.precision=bf16-mixed",
                        f"data.params.batch_size={args.batch_size}", f"data.params.val_batch_size={args.val_batch_size}",
                        f"data.params.num_workers={args.workers}", "+data.params.train_seed=2025",
@@ -252,6 +273,8 @@ def run_comparison(args):
                        f"train_params.limit_val_batches={math.ceil(1000 * args.samples_per_class / args.val_batch_size)}",
                        f"trainer.params.sample_kwargs.num_steps={args.sample_steps}",
                        f"checkpoint_params.every_n_train_steps={checkpoint_every}"]
+            if args.cluster == "torch":
+                command.append("+data.params.expected_training_samples=1281167")
             if "-repa" in experiment:
                 command.append(f"trainer.params.selection_warmup_steps={args.selection_warmup}")
             if getattr(args, "visualization_samples", None):
@@ -264,13 +287,13 @@ def run_comparison(args):
                 command = [sys.executable, "-u", "train.py", "--config-path", str(config_dir),
                            "--config-name", "resumed", "hydra.run.dir=.", "hydra.output_subdir=null"]
             write_json(destination / "command.json", command)
-            print(f"BURST_RUN_BEGIN {experiment} output={destination}", flush=True)
+            print(f"{args.cluster.upper()}_RUN_BEGIN {experiment} output={destination}", flush=True)
             start = time.monotonic()
             try:
                 with (destination / "run.log").open("w") as stream:
                     completed = subprocess.run(command, cwd=project / "patch-forcing", stdout=stream, stderr=subprocess.STDOUT)
                 run["exit_code"] = completed.returncode
-                candidates = list((project / f"patch-forcing/logs/nyu-burst/{experiment}/{suite_id}").glob(f"*/{job_id}"))
+                candidates = list((project / f"patch-forcing/logs/nyu-{args.cluster}/{experiment}/{suite_id}").glob(f"*/{job_id}"))
                 # Retain diagnostic events even when training or export fails.
                 if len(candidates) == 1:
                     shutil.copytree(candidates[0], destination / "tensorboard", ignore=shutil.ignore_patterns("checkpoints"))
@@ -288,14 +311,14 @@ def run_comparison(args):
                         raise RuntimeError("Actual loaded checkpoint audit failed")
                     if run["validation_sha256"] != resume["validation_sha256"]:
                         raise RuntimeError("Resumed validation cohort changed")
-                    if "-repa" in experiment and loaded["selection_calls"] != 4 * resume["source_step"]:
+                    if "-repa" in experiment and loaded["selection_calls"] != resume["source_selection_calls"]:
                         raise RuntimeError("Selector counter was not restored from source training")
                     run["resume"] = loaded
                 run["status"] = "passed"
             except Exception as error:
                 run.update(status="failed", error=str(error))
             run["elapsed_seconds"] = time.monotonic() - start
-            print(f"BURST_RUN_{run['status'].upper()} {experiment}", flush=True)
+            print(f"{args.cluster.upper()}_RUN_{run['status'].upper()} {experiment}", flush=True)
             write_json(output / "suite.json", suite)
         hashes = {run.get("validation_sha256") for run in suite["runs"].values()}
         all_passed = len(suite["runs"]) == len(args.experiments) and all(
@@ -309,12 +332,13 @@ def run_comparison(args):
     write_json(output / "suite.json", suite)
     write_report(output, suite)
     package_results(output)
-    print(f"BURST_COMPARISON_{suite['status'].upper()} {output}", flush=True)
+    print(f"{args.cluster.upper()}_COMPARISON_{suite['status'].upper()} {output}", flush=True)
     return 0 if suite["status"] == "passed" else 1
 
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cluster", choices=("burst", "torch"), default="burst")
     parser.add_argument("--project-root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--experiments", nargs="+", choices=EXPERIMENTS, default=list(DEFAULT_EXPERIMENTS))
     parser.add_argument("--selection-warmup", type=int, default=1000)
