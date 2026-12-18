@@ -1,0 +1,41 @@
+{
+  "task": "grad",
+  "seed": 2025,
+  "smoke": false,
+  "weights": "EMA",
+  "arms": [
+    "vanilla",
+    "dino",
+    "mlp",
+    "mlp_019",
+    "dino_131"
+  ],
+  "coefficients": {
+    "vanilla": 0.0,
+    "dino": 0.5,
+    "mlp": 0.5,
+    "mlp_019": 0.19,
+    "dino_131": 1.31
+  },
+  "code": "638c30178dab3c25f60eb14a825ee7196e53e38f51963888ed3f6b63fd3cb4d5",
+  "torch": "2.8.0+cu128",
+  "steps": 20000,
+  "clean_t": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "ridge": 0.001,
+  "layers": [
+    4,
+    8,
+    12
+  ],
+  "fit": 4000,
+  "test": 2000,
+  "fid_images": 10000,
+  "sampler_steps": 50,
+  "val_hash": "dc1395be7727d421ee079b005ea91fccada3ffd3409c4d8f61f043e6fb62c04f",
+  "primary": "EMA FID: mlp_019 - mlp and dino_131 - dino. Compare realized gradient ratios.",
+  "job_id": 26820305
+}

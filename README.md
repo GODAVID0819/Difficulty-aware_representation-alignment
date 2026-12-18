@@ -1,9 +1,29 @@
 # Difficulty-aware representation alignment
 
-研究问题：把冻结视觉编码器提供的表征对齐监督集中到难去噪的 patch，是否能改善扩散模型的生成质量？
-项目以 [Patch Forcing](https://github.com/CompVis/patch-forcing) 为基础，加入 [REPA](https://github.com/sihyun-yu/REPA) 风格的表征对齐和 patch 难度选择。
+我们在 ImageNet-1K 256×256 上研究两个问题。把对齐监督集中到难去噪的 patch，能否改善生成质量？更换教师或改变监督强度时，PFT-B 的不同层能恢复哪些信息？项目基于 [Patch Forcing](https://github.com/CompVis/patch-forcing) 和 [REPA](https://github.com/sihyun-yu/REPA)。
 
-**最新 Torch 结果。** 保留全图 REPA 后，困难 patch 加权（Hard-W）的 100k 终点 EMA FID-10K 最低（70.785），随机加权的 Current FID-10K 最低（76.673）。配对去噪测试在追加 8–32 步时观察到按难度选块的收益，256 步时的整图优势仍不确定。下一轮计划比较随机与困难位置的图内关系监督。[实验汇总、固定例图与下一轮计划](docs/experiments/torch-weighted-probes/README.md)
+## 最新实验 · 2026-12-16
+
+**20k 步的五组系数对照中，DINO 1.31 的 EMA FID-10K 最低，为 233.36。** Vanilla 为 238.75。增强 DINO 后，第 8 层的干净 latent 读出误差上升，第 12 层下降。浅层重建更准确并不保证终点 FID 更低。各组共享单一训练种子，尚未验证长期收敛或跨种子稳定性。
+
+| 实验与数据 | 作业 | 主要观察 |
+|---|---|---|
+| [干净 latent 读出](docs/experiments/clean-latent-probe/README.md) | 26782986 | 在旧 100k 模型上，Hard25% 的第 4 层读出落后于 Uniform，差异到第 12 层缩小。 |
+| [翻转教师网格](docs/experiments/spatial-flip/README.md) | 26782987 | 翻转后 DINO 的 FID 增加 4.38，随机 MLP 降低 8.84，两组 MLP 都落后于 Vanilla。 |
+| [六层信息探针](docs/experiments/information-probe/README.md) | 26820304 | 同一批 20k 模型上，遮挡恢复由第 4 层 MLP 领先转为第 12 层 DINO 领先。 |
+| [梯度强度与对齐系数](docs/experiments/gradient-calibration/README.md) | 26820305 | 提高 DINO 系数和降低 MLP 系数分别改善 4.47 和 2.42 FID。实际梯度比例未完全匹配。 |
+
+![系数对照与实际梯度比例](docs/experiments/gradient-calibration/summary.png)
+
+[第一轮脚本与恢复说明](hpc/torch/mechanism/README.md) · [第二轮脚本与恢复说明](hpc/torch/followup/README.md) · [同学的独立 SiT 机制实验](https://github.com/GODAVID0819/Difficulty-aware_representation-alignment/tree/a25f7fb/codebase/experiments)
+
+在仓库根目录运行 `python docs/experiments/verify_repa.py`，可用 Python 标准库核对四项实验的源码哈希、样本划分、逐图指标均值与终点 FID 记录。每项保留 plan、图片索引、CSV 和压缩逐图记录。归档省略机器路径、原始日志、训练权重和重复样图。重新跑探针需要相应的原始 checkpoint。
+
+下一步拟用独立种子复核，并比较 DINO 与随机 MLP 在第 4、8、12 层施加监督时的生成表现。目前所有机制实验都在第 4 层施加对齐监督，探针只改变读取位置。
+
+## 早期难度选择实验
+
+保持全图 REPA 后，Hard-W 的 100k 终点 EMA FID-10K 为 70.785，Random-W 的 Current FID-10K 为 76.673，分别在对应口径领先。按难度选块在 8–32 步的配对测试中有短期收益，256 步时的整图优势仍不确定。[加权结果、配对探针和早期关系监督提案](docs/experiments/torch-weighted-probes/README.md)
 
 第一轮 Torch 全量 ImageNet-1K 比较了 Uniform 和只监督四分之一位置的 Hard25%、Random25%。该轮 Uniform 的终点 EMA / Current FID-10K 最低，分别为 71.101 / 76.897。[第一轮 10 万步结果、学习曲线及局部诊断](docs/experiments/torch-100k/README.md)
 
@@ -102,7 +122,7 @@ hard:    0.5 × 选中64个 patch 损失之和 / 64
 
 目前仅一个训练种子、1000张评估图，没有置信区间或跨种子统计显著性证据。下一步优先验证更大固定评估集和多个训练种子，再判断是否值得增加训练预算。
 
-## 新一轮：与完成结果分开记录
+## Burst 数组 60097 的历史状态
 
 数组60097已提交。**以下为2026-12-06 11:47 EST的最后核验记录，不代表实时状态；没有新长训终点指标纳入上述结果。**
 

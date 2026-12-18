@@ -1,0 +1,35 @@
+{
+  "task": "flip",
+  "seed": 2025,
+  "smoke": false,
+  "weights": "EMA",
+  "arms": [
+    "vanilla",
+    "dino",
+    "dino_flip",
+    "mlp",
+    "mlp_flip"
+  ],
+  "references": {},
+  "code": "f161e000b9d184fbf4d0d7f8720bc3f84a02fe29dcecc8100e3ca44696915433",
+  "torch": "2.8.0+cu128",
+  "steps": 20000,
+  "clean_t": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "ridge": 0.001,
+  "layers": [
+    4,
+    8,
+    12
+  ],
+  "fit": 4000,
+  "test": 2000,
+  "fid_images": 10000,
+  "sampler_steps": 50,
+  "val_hash": "dc1395be7727d421ee079b005ea91fccada3ffd3409c4d8f61f043e6fb62c04f",
+  "primary": "EMA FID: dino_flip - dino and mlp_flip - mlp, each checked against vanilla",
+  "job_id": 26782987
+}

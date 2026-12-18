@@ -1,0 +1,36 @@
+{
+  "task": "info",
+  "smoke": false,
+  "source": "mechanism-flip-26782987/training.pt",
+  "source_step": 20000,
+  "code": "638c30178dab3c25f60eb14a825ee7196e53e38f51963888ed3f6b63fd3cb4d5",
+  "source_seed": 2025,
+  "layers": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "times": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "weights": "EMA",
+  "null_label": 1000,
+  "ridge": 0.001,
+  "arms": [
+    "vanilla",
+    "dino",
+    "dino_flip",
+    "mlp",
+    "mlp_flip"
+  ],
+  "fit": 4000,
+  "classification_fit": 20000,
+  "test": 2000,
+  "primary": "t=.5 layer 4 DINO vs MLP, masked MSE and top1; other contrasts exploratory",
+  "job_id": 26820304
+}

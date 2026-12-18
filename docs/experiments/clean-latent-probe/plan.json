@@ -1,0 +1,46 @@
+{
+  "task": "probe",
+  "seed": 2025,
+  "smoke": false,
+  "weights": "EMA",
+  "arms": [
+    "uniform",
+    "hard",
+    "random"
+  ],
+  "references": {
+    "uniform": {
+      "path": "alignment-25881870-train-imnet-pft-b-repa/imnet-pft-b-repa/checkpoints/step100000.ckpt",
+      "size": 2981154638
+    },
+    "hard": {
+      "path": "alignment-25881870-train-imnet-pft-b-repa-hard/imnet-pft-b-repa-hard/checkpoints/step100000.ckpt",
+      "size": 2981154638
+    },
+    "random": {
+      "path": "alignment-25881870-train-imnet-pft-b-repa-random/imnet-pft-b-repa-random/checkpoints/step100000.ckpt",
+      "size": 2981154638
+    }
+  },
+  "code": "f161e000b9d184fbf4d0d7f8720bc3f84a02fe29dcecc8100e3ca44696915433",
+  "torch": "2.8.0+cu128",
+  "steps": 100000,
+  "clean_t": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "ridge": 0.001,
+  "layers": [
+    4,
+    8,
+    12
+  ],
+  "fit": 4000,
+  "test": 2000,
+  "fid_images": 0,
+  "sampler_steps": 0,
+  "val_hash": "dc1395be7727d421ee079b005ea91fccada3ffd3409c4d8f61f043e6fb62c04f",
+  "primary": "noisy+h4 at t=0.50, reference minus arm MSE",
+  "job_id": 26782986
+}
