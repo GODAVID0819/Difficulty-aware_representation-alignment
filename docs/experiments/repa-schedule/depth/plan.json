@@ -1,0 +1,54 @@
+{
+  "task": "depth",
+  "seed": 2025,
+  "smoke": false,
+  "weights": "EMA",
+  "arms": [
+    "vanilla",
+    "dino_4",
+    "dino_8",
+    "dino_12",
+    "mlp_4",
+    "mlp_8",
+    "mlp_12"
+  ],
+  "alignment_layers": {
+    "vanilla": null,
+    "dino_4": 4,
+    "dino_8": 8,
+    "dino_12": 12,
+    "mlp_4": 4,
+    "mlp_8": 8,
+    "mlp_12": 12
+  },
+  "coefficients": {
+    "vanilla": 0.0,
+    "dino_4": 0.5,
+    "dino_8": 0.5,
+    "dino_12": 0.5,
+    "mlp_4": 0.5,
+    "mlp_8": 0.5,
+    "mlp_12": 0.5
+  },
+  "code": "57d2b1711e083292f847f3c28df5c72ad7a17d54592ae60be3bae1ad289f51c5",
+  "torch": "2.8.0+cu128",
+  "steps": 20000,
+  "clean_t": [
+    0.25,
+    0.5,
+    0.75
+  ],
+  "ridge": 0.001,
+  "layers": [
+    4,
+    8,
+    12
+  ],
+  "fit": 4000,
+  "test": 2000,
+  "fid_images": 10000,
+  "sampler_steps": 50,
+  "val_hash": "dc1395be7727d421ee079b005ea91fccada3ffd3409c4d8f61f043e6fb62c04f",
+  "primary": "EMA FID interaction: (MLP12 - MLP4) - (DINO12 - DINO4). Block 8 is secondary.",
+  "job": 26997680
+}

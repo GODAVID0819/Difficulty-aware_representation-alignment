@@ -1,0 +1,56 @@
+{
+  "task": "long",
+  "seed": 2025,
+  "arms": [
+    "vanilla",
+    "dino_12",
+    "fade",
+    "boost"
+  ],
+  "source": "repa-depth-26997680",
+  "code": "9c27d09dd03c8f8c76e1f9cee330cff6f783991dda01779b685108b01c7bde1d",
+  "milestones": [
+    50000,
+    100000
+  ],
+  "smoke": false,
+  "torch": "2.8.0+cu128",
+  "layer": 12,
+  "weights": "EMA",
+  "fid_images": 10000,
+  "sampler_steps": 50,
+  "primary": "fade minus dino_12 at 100k",
+  "coefficients": {
+    "20000": {
+      "vanilla": 0.0,
+      "dino_12": 0.5,
+      "fade": 0.5,
+      "boost": 0.5
+    },
+    "25000": {
+      "vanilla": 0.0,
+      "dino_12": 0.5,
+      "fade": 0.49148145657226705,
+      "boost": 1.31
+    },
+    "50000": {
+      "vanilla": 0.0,
+      "dino_12": 0.5,
+      "fade": 0.25,
+      "boost": 1.31
+    },
+    "80000": {
+      "vanilla": 0.0,
+      "dino_12": 0.5,
+      "fade": 0.0,
+      "boost": 1.31
+    },
+    "100000": {
+      "vanilla": 0.0,
+      "dino_12": 0.5,
+      "fade": 0.0,
+      "boost": 1.31
+    }
+  },
+  "job": 27083726
+}

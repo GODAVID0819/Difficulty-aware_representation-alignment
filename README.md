@@ -2,7 +2,17 @@
 
 我们在 ImageNet-1K 256×256 上研究两个问题。把对齐监督集中到难去噪的 patch，能否改善生成质量？更换教师或改变监督强度时，PFT-B 的不同层能恢复哪些信息？项目基于 [Patch Forcing](https://github.com/CompVis/patch-forcing) 和 [REPA](https://github.com/sihyun-yu/REPA)。
 
-## 最新实验 · 2026-12-16
+## 最新实验 · 对齐位置、噪声加权与早停
+
+[中文组会简报（PDF）](docs/experiments/repa-schedule/REPA-brief-zh.pdf) · [六项实验与原始指标](docs/experiments/repa-schedule/README.md) · [FID 汇总](docs/experiments/repa-schedule/schedule-fid.csv)
+
+在这轮 PFT-B 单种子比较中，打乱同图 DINO patch 的空间对应关系使 20k FID 上升 41.29。第 12 层对齐时，偏重低噪声区域的 Low 在 20k 领先，但到 50k 优势消失。Fast30 在 20k 到 30k 步逐步关闭对齐，50k 的 FID 为 **108.03**，比 Vanilla 低 **5.38**。到 100k，本轮已测组中 Vanilla 最低，为 **78.84**。这些结果尚未验证跨种子稳定性或实际 GPU 加速比。
+
+![不同训练预算下的 EMA FID-10k](docs/experiments/repa-schedule/schedule-summary.png)
+
+[深度与信息探针](hpc/torch/depth/README.md) · [教师对照与长训](hpc/torch/extend/README.md) · [噪声加权与提前停止](hpc/torch/schedule/README.md) · [数据核验脚本](docs/experiments/repa-schedule/verify.py)
+
+## 上一轮实验 · 2026-12-16
 
 **20k 步的五组系数对照中，DINO 1.31 的 EMA FID-10K 最低，为 233.36。** Vanilla 为 238.75。增强 DINO 后，第 8 层的干净 latent 读出误差上升，第 12 层下降。浅层重建更准确并不保证终点 FID 更低。各组共享单一训练种子，尚未验证长期收敛或跨种子稳定性。
 
@@ -19,7 +29,7 @@
 
 在仓库根目录运行 `python docs/experiments/verify_repa.py`，可用 Python 标准库核对四项实验的源码哈希、样本划分、逐图指标均值与终点 FID 记录。每项保留 plan、图片索引、CSV 和压缩逐图记录。归档省略机器路径、原始日志、训练权重和重复样图。重新跑探针需要相应的原始 checkpoint。
 
-下一步拟用独立种子复核，并比较 DINO 与随机 MLP 在第 4、8、12 层施加监督时的生成表现。目前所有机制实验都在第 4 层施加对齐监督，探针只改变读取位置。
+以上四个作业在第 4 层施加对齐监督，探针只改变读取位置。后续 [Depth 实验](docs/experiments/repa-schedule/depth/fid.json) 已直接比较第 4、8、12 层的对齐效果。
 
 ## 早期难度选择实验
 

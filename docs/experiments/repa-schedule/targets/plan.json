@@ -1,0 +1,67 @@
+{
+  "task": "targets",
+  "seed": 2025,
+  "arms": [
+    "vanilla",
+    "dino_12",
+    "shuffle",
+    "global_mean",
+    "wrong_image",
+    "mlp_12"
+  ],
+  "source": null,
+  "code": "9c27d09dd03c8f8c76e1f9cee330cff6f783991dda01779b685108b01c7bde1d",
+  "milestones": [
+    20000
+  ],
+  "smoke": false,
+  "torch": "2.8.0+cu128",
+  "layer": 12,
+  "weights": "EMA",
+  "fid_images": 10000,
+  "sampler_steps": 50,
+  "primary": "shuffle minus dino_12 at 20k",
+  "coefficients": {
+    "20000": {
+      "vanilla": 0.0,
+      "dino_12": 0.5,
+      "shuffle": 0.5,
+      "global_mean": 0.5,
+      "wrong_image": 0.5,
+      "mlp_12": 0.5
+    },
+    "25000": {
+      "vanilla": 0.0,
+      "dino_12": 0.5,
+      "shuffle": 0.5,
+      "global_mean": 0.5,
+      "wrong_image": 0.5,
+      "mlp_12": 0.5
+    },
+    "50000": {
+      "vanilla": 0.0,
+      "dino_12": 0.5,
+      "shuffle": 0.5,
+      "global_mean": 0.5,
+      "wrong_image": 0.5,
+      "mlp_12": 0.5
+    },
+    "80000": {
+      "vanilla": 0.0,
+      "dino_12": 0.5,
+      "shuffle": 0.5,
+      "global_mean": 0.5,
+      "wrong_image": 0.5,
+      "mlp_12": 0.5
+    },
+    "100000": {
+      "vanilla": 0.0,
+      "dino_12": 0.5,
+      "shuffle": 0.5,
+      "global_mean": 0.5,
+      "wrong_image": 0.5,
+      "mlp_12": 0.5
+    }
+  },
+  "job": 27083725
+}

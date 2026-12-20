@@ -1,0 +1,87 @@
+{
+  "task": "noise",
+  "seed": 2025,
+  "arms": [
+    "vanilla",
+    "uniform",
+    "high",
+    "mid",
+    "low",
+    "high_only"
+  ],
+  "source": null,
+  "code": "ee9bf49425913549730f96f7f8c4476117e78a27d62cfbf360950a7d3a10d1e3",
+  "milestones": [
+    20000,
+    50000
+  ],
+  "smoke": false,
+  "torch": "2.8.0+cu128",
+  "layer": 12,
+  "weights": "EMA",
+  "fid_images": 10000,
+  "sampler_steps": 50,
+  "historical_job": null,
+  "batch_size": 64,
+  "primary": "high minus uniform at 50k",
+  "patch_rule": "unit mean per 16 x 256 microbatch; t is clean fraction",
+  "coefficients": {
+    "20000": {
+      "vanilla": 0.0,
+      "uniform": 0.5,
+      "high": 0.5,
+      "mid": 0.5,
+      "low": 0.5,
+      "high_only": 0.5
+    },
+    "20001": {
+      "vanilla": 0.0,
+      "uniform": 0.5,
+      "high": 0.5,
+      "mid": 0.5,
+      "low": 0.5,
+      "high_only": 0.5
+    },
+    "25000": {
+      "vanilla": 0.0,
+      "uniform": 0.5,
+      "high": 0.5,
+      "mid": 0.5,
+      "low": 0.5,
+      "high_only": 0.5
+    },
+    "30000": {
+      "vanilla": 0.0,
+      "uniform": 0.5,
+      "high": 0.5,
+      "mid": 0.5,
+      "low": 0.5,
+      "high_only": 0.5
+    },
+    "35000": {
+      "vanilla": 0.0,
+      "uniform": 0.5,
+      "high": 0.5,
+      "mid": 0.5,
+      "low": 0.5,
+      "high_only": 0.5
+    },
+    "50000": {
+      "vanilla": 0.0,
+      "uniform": 0.5,
+      "high": 0.5,
+      "mid": 0.5,
+      "low": 0.5,
+      "high_only": 0.5
+    },
+    "100000": {
+      "vanilla": 0.0,
+      "uniform": 0.5,
+      "high": 0.5,
+      "mid": 0.5,
+      "low": 0.5,
+      "high_only": 0.5
+    }
+  },
+  "job": 27194838
+}
