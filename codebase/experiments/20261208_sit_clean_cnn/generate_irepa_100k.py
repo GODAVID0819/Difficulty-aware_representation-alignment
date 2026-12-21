@@ -12,11 +12,31 @@ from train import load_vae
 
 
 @torch.no_grad()
-def generate(snapshot: Path, directory: Path) -> None:
+def generate(snapshot: Path, directory: Path, *, model_factory=None) -> None:
     """Input: An immutable 100k EMA checkpoint and its two-GPU FID output directory.
     Output: First 50,000 interleaved NHWC uint8 images in 64-image ADM shards.
     Function: Sample as iREPA generate.py with global seed 0, saving both GPU RNG states after each batch.
     """
+    def load_models(device):
+        if model_factory is None:
+            model = SiT_models["SiT-XL/2"](input_size=32, use_cfg=True, z_dims=[768],
+                                           encoder_depth=8, fused_attn=True, qk_norm=False)
+        else:
+            model = model_factory()
+        model = model.to(device).eval()
+        checkpoint = torch.load(snapshot, map_location="cpu", mmap=True, weights_only=True)
+        if checkpoint["step"] != 100000:
+            raise ValueError(f"Expected step 100000 in {snapshot}, got {checkpoint['step']}")
+        model.load_state_dict(checkpoint["ema"])
+        model.eval_mode = True
+        return model, *load_vae(Path(os.environ["REPRO_WORK"]), device)
+
+    generate_with_loader(directory, load_models)
+
+
+@torch.no_grad()
+def generate_with_loader(directory: Path, load_models) -> None:
+    """Sample paired 100k checkpoints with the same RNG streams and resumable shards."""
     rank = int(os.environ["LOCAL_RANK"])
     if int(os.environ["WORLD_SIZE"]) != 2:
         raise ValueError("The paired 100k evaluations require two GPUs")
@@ -25,14 +45,7 @@ def generate(snapshot: Path, directory: Path) -> None:
     dist.init_process_group("gloo")
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.manual_seed(rank)
-    model = SiT_models["SiT-XL/2"](input_size=32, use_cfg=True, z_dims=[768],
-                                   encoder_depth=8, fused_attn=True, qk_norm=False).to(device).eval()
-    checkpoint = torch.load(snapshot, map_location="cpu", mmap=True, weights_only=True)
-    if checkpoint["step"] != 100000:
-        raise ValueError(f"Expected step 100000 in {snapshot}, got {checkpoint['step']}")
-    model.load_state_dict(checkpoint["ema"])
-    model.eval_mode = True
-    vae, scale, bias = load_vae(Path(os.environ["REPRO_WORK"]), device)
+    model, vae, scale, bias = load_models(device)
     directory.mkdir(exist_ok=True, parents=True)
     progress = directory / "irepa-sampling.pt"
     first = 0
