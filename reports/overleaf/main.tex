@@ -1,0 +1,157 @@
+\documentclass{article} % For LaTeX2e
+\usepackage{iclr2025_conference,times}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+
+\usepackage{hyperref}
+\usepackage{url}
+
+
+\title{CV Class Project}
+
+% Replace the placeholder with the author name(s) in the desired order.
+\author{%
+    Author Name\\
+    New York University
+}
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\iclrfinalcopy
+\begin{document}
+
+\maketitle
+% Keep page numbers and omit the conference status from this class report.
+\pagestyle{plain}
+
+\begin{abstract}
+\mbox{}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+\section{Related Work}
+\label{sec:related-work}
+
+\subsection{Representation Alignment in Diffusion Models}
+\label{sec:representation-alignment}
+
+\begin{itemize}
+    \item Explain how \href{https://arxiv.org/abs/2410.06940}{REPA} aligns intermediate features of a noisy input with patch features from a frozen encoder of the clean image.
+    \item Introduce \href{https://arxiv.org/abs/2512.10794}{iREPA} and the observed relationship between the spatial structure of teacher features and generation quality.
+    \item Ask whether directly increasing local similarity in the student can reproduce the benefit of teacher supervision.
+\end{itemize}
+
+\subsection{Patch Difficulty and Spatial Context}
+\label{sec:patch-difficulty}
+
+\begin{itemize}
+    \item Describe how \href{https://arxiv.org/abs/2604.19141}{Patch Forcing} assigns different noise levels to patches and estimates local denoising uncertainty.
+    \item Explain how cleaner neighbors can help predict a noisy patch. Use equally sized distant regions as a control for spatial proximity.
+    \item Distinguish two predictions. Which patches have the largest errors? Which patches benefit most from extra alignment supervision?
+\end{itemize}
+
+\subsection{Supervision from Clean Latents}
+\label{sec:clean-latents}
+
+\begin{itemize}
+    \item Introduce \href{https://arxiv.org/abs/2601.17830}{SRA~2} as a way to supervise intermediate layers with clean VAE features already available during training.
+    \item Explain what a clean latent patch shares with a DINO target, including image identity and spatial correspondence. Discuss what pretraining might add.
+    \item Compare direct regression with fixed random projections. Explain which comparisons also change the prediction head or the loss.
+\end{itemize}
+
+\subsection{Representation Autoencoders}
+\label{sec:representation-autoencoders}
+
+\begin{itemize}
+    \item Compare the role of DINO features in VAE-based REPA and \href{https://arxiv.org/abs/2510.11690}{RAE}. In the former they supervise the denoiser. In the latter they form the latent space being denoised.
+    \item Describe how \href{https://arxiv.org/abs/2605.18324}{RAEv2} predicts clean features at an intermediate layer and uses that prediction for optional internal guidance during sampling.
+    \item Ask whether preserving a category under noise, responding to small edits, and switching categories along an interpolation reflect the same behavior.
+\end{itemize}
+
+\section{Experiments}
+\label{sec:experiments}
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\begin{itemize}
+    \item Introduce the ImageNet $256\times256$ experiments. Identify the SiT-XL/2 and PFT-B training comparisons and the pretrained models used for inference.
+    \item Write the velocity and alignment losses. Identify the patch weights, teacher target, spatial correspondence, alignment layer, and schedule varied in each experiment.
+    \item Use a common noise coefficient $s$ in $z_s=(1-s)z+s\epsilon$. Specify that $s=t$ for SiT and $s=1-t$ in the PFT training code.
+    \item Group FID results by training budget, sampler, and sample count. Separate current weights from exponential moving average (EMA) weights. Specify which runs share initialization, images, or noise.
+\end{itemize}
+
+\subsection{Does Patch Difficulty Predict the Benefit of Alignment?}
+\label{sec:difficulty-and-alignment}
+
+\begin{itemize}
+    \item Validate the difficulty ranking on fixed regions. The uniform model's velocity MSE was 1.073 on hard patches and 0.358 on easy patches.
+    \item Compare the hardest 25\% of patches, a random 25\%, and full coverage. At 100k updates, EMA FID-10K was 71.629, 71.560, and 71.101, respectively.
+    \item Retain supervision everywhere and give extra weight to hard or random patches. The hard-patch strategy led under EMA (70.785 versus 71.319 FID-10K), but the ranking reversed under current weights.
+    \item Plot paired updates with matched noise distributions. The hard-patch strategy reduced MSE at 8 and 32 updates. At the prespecified 256-update endpoint, the confidence interval included zero.
+\end{itemize}
+
+\subsection{Is Local Spatial Similarity Sufficient?}
+\label{sec:spatial-similarity}
+
+\begin{itemize}
+    \item Define local-versus-distant similarity (LDS) as the difference in mean cosine similarity at Manhattan distance 1 and distances of at least 6. Plot LDS by layer for Vanilla, REPA, and iREPA.
+    \item Compare matched 1k-step continuations of the same SiT checkpoint. A direct LDS reward raised block-8 LDS from 0.117 to 1.101 while FID-50K changed from 44.94 to 45.14.
+    \item Shuffle image identities independently at each grid position. LDS fell by 0.24\% under direct supervision, 74.6\% under REPA, and 84.9\% under iREPA.
+    \item Use position-mean subtraction and double centering to test how much of the score comes from spatial patterns shared across images.
+\end{itemize}
+
+\subsection{What Information Must the Alignment Target Preserve?}
+\label{sec:alignment-targets}
+
+\begin{itemize}
+    \item Flip the teacher grid to preserve LDS while changing patch correspondence. Discuss why the FID changes had opposite signs for DINO and the frozen random MLP.
+    \item Compare correct DINO targets, shuffled positions, swapped images, and the broadcast image mean against a no-alignment baseline. At block 12, shuffling raised PFT-B FID-10K from 224.09 to 265.38 after 20k updates.
+    \item Tabulate the 100k SiT results for random CNN features, projected VAE patches, and direct regression. Direct regression reached FID-50K 35.30, between Vanilla (41.79) and DINO REPA (19.09). Flag differences in checkpoint sources and training precision.
+    \item Compare masked reconstruction probes across layers. Explain why the MLP's lower shallow reconstruction error did not predict a better FID.
+\end{itemize}
+
+\subsection{Where and When Should Alignment Be Applied?}
+\label{sec:alignment-depth-and-timing}
+
+\begin{itemize}
+    \item Train with alignment at blocks 4, 8, and 12. Compare the effect of moving the loss deeper for DINO and the random MLP, separately from changing the layer read by a probe.
+    \item Compare low-, middle-, and high-noise weighting with uniform alignment. Track how their ranking changes between 20k and 50k updates.
+    \item Plot continuous alignment, stopping at 20k, and gradual decay against the same PFT-B baseline. Denoising training continues after the alignment loss reaches zero.
+    \item Highlight the effect of training budget. Decaying alignment to zero by 30k beat Vanilla by 5.38 FID points at 50k and trailed it by 0.66 at 100k.
+\end{itemize}
+
+\subsection{How Do VAE and RAE Models Respond to Latent Perturbations?}
+\label{sec:latent-perturbations}
+
+\begin{itemize}
+    \item Show nine interpolation points for each of four cat--dog pairs. Compare direct decoding with partial denoising at $s=0.25$ and $0.55$ using paired noise within each latent space.
+    \item Plot the ResNet-50 dog-minus-cat score along each path. At $s=0.55$, compare how well SiT, SiT REPA, RAE, and RAEv2 preserve the separation between endpoints.
+    \item At $s=0.25$, both SiT checkpoints had nearly identical endpoint gaps. The largest step accounted for 39.92\% of total absolute score change in Vanilla and 52.55\% in REPA.
+    \item Compare a 5\% move toward the opposite endpoint with an equal-length random edit. Divide the output displacement by the clean input displacement. At low noise, this ratio for random edits fell with SiT REPA and rose with RAEv2 internal guidance.
+\end{itemize}
+
+\subsection{Discussion and Limitations}
+\label{sec:discussion}
+
+\begin{itemize}
+    \item Synthesize the difficulty, LDS, and reconstruction results. Explain why each metric alone gives an incomplete prediction of generation quality.
+    \item Evaluate the hypothesis that spatially matched clean targets are especially useful early in training. Consider changes in gradient strength and target predictability as alternative explanations.
+    \item State the limits of single-seed training comparisons and four image pairs. Discuss how latent norms, effective signal-to-noise ratios, and the classifier affect the perturbation results.
+    \item Clarify that both RAEv2 guidance settings use the same trained weights. Propose a matched training comparison with and without shallow supervision, holding the encoder, backbone, and sampler fixed.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+% \bibliography{iclr2025_conference}
+% \bibliographystyle{iclr2025_conference}
+
+% \appendix
+% \section{Appendix}
+
+\end{document}

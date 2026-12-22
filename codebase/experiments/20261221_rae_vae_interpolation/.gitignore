@@ -1,0 +1,8 @@
+/assets/
+/cache/
+/shards/
+/private/
+/logs/
+/*.tmp
+/*.job*
+/*.state

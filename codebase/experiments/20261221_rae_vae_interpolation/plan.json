@@ -1,0 +1,14 @@
+{
+  "denoisers": ["vanilla", "repa", "rae", "raev2", "raev2_ig"],
+  "pairs": [[283, 207], [284, 225], [281, 219], [285, 243]],
+  "points": 9,
+  "fraction": 0.05,
+  "norm_control": false,
+  "noise": [0.25, 0.55],
+  "seeds": [0, 1],
+  "steps": 250,
+  "final_noise": 0.04,
+  "tf32": true,
+  "gpus": 1,
+  "batch_limit": 32
+}
