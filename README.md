@@ -3,6 +3,20 @@
 研究问题：把冻结视觉编码器提供的表征对齐监督集中到难去噪的 patch，是否能改善扩散模型的生成质量？
 项目以 [Patch Forcing](https://github.com/CompVis/patch-forcing) 为基础，加入 [REPA](https://github.com/sihyun-yu/REPA) 风格的表征对齐和 patch 难度选择。
 
+## 仓库导航
+
+实验代码和结果按分支归档。直接点下表中的入口即可查看对应的配置、运行说明和结果。
+
+| 分支 | 包含的实验 | 从哪里开始 |
+| --- | --- | --- |
+| `main`（当前分支） | PFT-B 基线、早期 Burst 难度筛选、Torch 上的 100k 对照，以及基础训练和评估流程 | [100k 对照结果](docs/experiments/torch-100k/README.md) · [Torch 环境](hpc/torch/README.md) · [Burst 环境](hpc/burst/README.md) |
+| [`codex/experiment-results-readme`](https://github.com/GODAVID0819/Difficulty-aware_representation-alignment/tree/codex/experiment-results-readme) | PFT-B 的扩展实验，包括 patch 加权、教师 token 空间对应、对齐层与噪声权重、双层对齐和两种子调度消融 | [PFT 实验索引与复核命令](https://github.com/GODAVID0819/Difficulty-aware_representation-alignment/blob/codex/experiment-results-readme/README.md) · [单层对齐与调度](https://github.com/GODAVID0819/Difficulty-aware_representation-alignment/blob/codex/experiment-results-readme/docs/experiments/repa-schedule/README.md) · [双层对齐与调度结果](https://github.com/GODAVID0819/Difficulty-aware_representation-alignment/blob/codex/experiment-results-readme/docs/experiments/ablation/README.md) |
+| [`repa_mechanism`](https://github.com/GODAVID0819/Difficulty-aware_representation-alignment/tree/repa_mechanism) | SiT 的空间相似性（LDS）与跨图像打乱、干净潜变量监督，以及 VAE／RAE 的潜空间插值与扰动实验 | [代码结构与运行环境](https://github.com/GODAVID0819/Difficulty-aware_representation-alignment/blob/repa_mechanism/codebase/README.md) · [实验代码与结果归档](https://github.com/GODAVID0819/Difficulty-aware_representation-alignment/tree/repa_mechanism/codebase/experiments) |
+
+复核已归档的 PFT 指标时，可以先用扩展实验分支 README 中的 Python 命令，无需提交 GPU 作业。重新训练时，按对应分支的环境说明和实验配置运行。
+
+## 本分支的实验概览
+
 **Torch 全量 ImageNet-1K 三组对照已完成 100,000 次更新。Uniform 的终点 EMA / Current FID-10K 最低，分别为 71.101 / 76.897。Hard25% 在中途部分检查点领先，终点 EMA 与随机选块相差 0.069。** [10 万步结果、学习曲线及局部诊断](docs/experiments/torch-100k/README.md)
 
 较早的 Burst 初筛采用 FID-1000。五组完成两万步，四组续训至五万步；Hard25% 在当时五万步的 Current 和 EMA FID 均最低。
