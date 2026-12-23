@@ -2,6 +2,8 @@
 
 Does concentrating representation alignment on patches that are harder to denoise improve diffusion model generation? This project builds on [Patch Forcing](https://github.com/CompVis/patch-forcing) and adds [REPA](https://github.com/sihyun-yu/REPA)-style alignment with patch selection based on predicted difficulty.
 
+[Read the final report (PDF)](REPA_CV26_final.pdf)
+
 ## Repository guide
 
 The branches below contain the experiment code, configurations, and results.
