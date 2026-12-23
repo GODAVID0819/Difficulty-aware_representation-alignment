@@ -1,6 +1,6 @@
 # PFT-B alignment depth and strong-teacher probes
 
-Run from the Torch login node. Keep the previous repa-next directory intact. This workflow reuses the cv-repa-alignment environment, cached models, ImageNet overlay and shared CUDA keeper.
+Run from the Torch login node. Keep the previous repa-next directory intact. This workflow reuses the cv-repa-alignment environment, cached models and the ImageNet overlay.
 
 ```bash
 cd /scratch/$USER
@@ -9,7 +9,7 @@ cd repa-depth
 bash hpc/torch/depth/submit.sh both
 ```
 
-Replace `both` with `depth` or `strong`, or use `both --smoke` for an isolated one-hour pipeline check. Each job requests a separate H200, 12 CPUs and 160 GB. Create hpc/logs before submitting by hand. The launcher handles CUDA keeper startup and teardown.
+Replace `both` with `depth` or `strong`, or use `both --smoke` for an isolated one-hour pipeline check. Each job requests a separate H200, 12 CPUs and 160 GB. Create hpc/logs before submitting by hand.
 
 ## Depth, up to 24 hours
 

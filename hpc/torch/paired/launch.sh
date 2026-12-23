@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Sourced by both workers, so the EXIT trap remains active for the entire allocation.
 set -euo pipefail
 export PFT_PROJECT_ROOT="$PWD"
 export PFT_ENV_DIR="${PFT_ENV_DIR:-/scratch/$USER/conda/envs/cv-repa-alignment}"
@@ -21,11 +20,8 @@ for split in train val; do
   mounts+=(--overlay "$file:ro")
 done
 [[ -r "$image" ]] || { echo "Missing $image" >&2; exit 2; }
-source hpc/torch/cuda_keeper.sh
-trap stop_cuda_keeper EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
-start_cuda_keeper
 # Use local temporary storage inside the container for DataLoader IPC.
 export APPTAINERENV_TMPDIR=/tmp SINGULARITYENV_TMPDIR=/tmp
 singularity exec --nv --bind "$PFT_SCRATCH_ROOT:$PFT_SCRATCH_ROOT" "${mounts[@]}" \

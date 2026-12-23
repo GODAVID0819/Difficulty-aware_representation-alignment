@@ -11,5 +11,4 @@
 set -euo pipefail
 export PFT_PROJECT_ROOT="${PFT_PROJECT_ROOT:-${SLURM_SUBMIT_DIR:?Submit from the repository root}}"
 cd "$PFT_PROJECT_ROOT"
-export PFT_SETUP_KEEPER=0
 bash hpc/torch/setup_env.sh

@@ -24,9 +24,6 @@ export IMAGENET_TRAIN_DIR=/imagenet/train IMAGENET_VAL_DIR=/imagenet/val
 root=${PFT_REFERENCE_RESULTS:-/scratch/$USER/torch-imagenet-alignment-669ccde/results/torch}
 overlay=/projects/work/public/ml-datasets/imagenet
 image=${PFT_IMAGENET_IMAGE:-/share/apps/images/ubuntu-24.04.3.sif}
-source hpc/torch/cuda_keeper.sh
-trap stop_cuda_keeper EXIT
-start_cuda_keeper
 singularity exec --nv --bind "$PFT_SCRATCH_ROOT:$PFT_SCRATCH_ROOT" \
   --overlay "$overlay/imagenet-train.sqf:ro" --overlay "$overlay/imagenet-val.sqf:ro" \
   "$image" "$PFT_ENV_DIR/bin/python" -u hpc/torch/one_step_probe.py \

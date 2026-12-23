@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Sourced by both workers, so the EXIT trap remains active for the entire allocation.
 set -euo pipefail
 task=$1
 shift
@@ -24,10 +23,7 @@ for split in train val; do
   mounts+=(--overlay "$file:ro")
 done
 [[ -r "$image" ]] || { echo "Missing $image" >&2; exit 2; }
-source hpc/torch/cuda_keeper.sh
-trap stop_cuda_keeper EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
-start_cuda_keeper
 singularity exec --nv --bind "$PFT_SCRATCH_ROOT:$PFT_SCRATCH_ROOT" "${mounts[@]}" \
   "$image" "$python" -u hpc/torch/mechanism/study.py "$task" "$@"

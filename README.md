@@ -54,7 +54,7 @@ The original Burst pilot screened five methods at 20k and continued four to 50k.
 
 ## Reproduce the results
 
-The training implementation builds on [Patch Forcing](https://github.com/CompVis/patch-forcing) and [REPA](https://github.com/sihyun-yu/REPA). See [Torch setup](hpc/torch/README.md) or [Burst setup](hpc/burst/README.md). Set `SBATCH_ACCOUNT` in your shell for the relevant cluster. Torch jobs use `/scratch/$USER` and an external CUDA keeper configured with `CUDA_KEEPER_PYTHON` and `CUDA_KEEPER_SCRIPT`. Historical configuration files use `$USER` as a placeholder for private paths.
+The training implementation builds on [Patch Forcing](https://github.com/CompVis/patch-forcing) and [REPA](https://github.com/sihyun-yu/REPA). See [Torch setup](hpc/torch/README.md) or [Burst setup](hpc/burst/README.md). Set `SBATCH_ACCOUNT` in your shell for the relevant cluster. Torch jobs use `/scratch/$USER`. Historical configuration files use `$USER` as a placeholder for private paths.
 
 Run these checks from the repository root without submitting jobs.
 

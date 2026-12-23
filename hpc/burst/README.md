@@ -395,7 +395,7 @@ Set `PYTHON312` to an existing Python 3.12 executable if it is not on PATH.
 Setup creates an isolated venv under your scratch directory and installs the
 repository requirements. Network access is needed for dependencies and public
 VAE, DINOv2 and FID weights. CUDA-driver compatibility must be checked on the
-actual node. No Torch CUDA keeper or another user's environment is used.
+actual node.
 The first installation can spend several minutes writing CUDA libraries and
 Python packages to shared storage; `--no-compile` avoids extra bytecode writes.
 

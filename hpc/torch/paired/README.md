@@ -1,8 +1,8 @@
 # Persistent shallow and temporary deep alignment
 
-Set `export SBATCH_ACCOUNT=your_slurm_account` in your login shell before submission if your cluster requires an allocation. See [Torch setup](../README.md) for the environment and CUDA keeper paths.
+Set `export SBATCH_ACCOUNT=your_slurm_account` in your login shell before submission if your cluster requires an allocation. See [Torch setup](../README.md) for the environment paths.
 
-Each training run uses one H200, 12 CPUs and 160 GB of host memory for up to 24 hours. Keep the depth module, patch-forcing, paths.sh and cuda_keeper.sh in the same checkout. Each allocation starts and stops its own CUDA keeper. The two allocations may run concurrently.
+Each training run uses one H200, 12 CPUs and 160 GB of host memory for up to 24 hours. Keep the depth module, patch-forcing and paths.sh in the same checkout. The two allocations may run concurrently.
 
 ```bash
 cd /scratch/$USER/repa-depth

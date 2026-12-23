@@ -23,7 +23,7 @@ while (( $# )); do
   esac
   shift
 done
-for file in paths.sh cuda_keeper.sh depth/{reference.yaml,readout.py,intervention.py,study.py} paired/paired.py ablation/{ablate.py,ablate.sbatch,launch.sh}; do
+for file in paths.sh depth/{reference.yaml,readout.py,intervention.py,study.py} paired/paired.py ablation/{ablate.py,ablate.sbatch,launch.sh}; do
   [[ -s "hpc/torch/$file" ]] || { echo "Missing hpc/torch/$file" >&2; exit 2; }
 done
 for seed in "${seeds[@]}"; do

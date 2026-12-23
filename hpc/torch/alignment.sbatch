@@ -94,9 +94,6 @@ else
   program=(hpc/burst/run_comparison.py "${args[@]}")
 fi
 
-source hpc/torch/cuda_keeper.sh
-trap stop_cuda_keeper EXIT
-start_cuda_keeper
 
 singularity exec --nv --bind "$PFT_SCRATCH_ROOT:$PFT_SCRATCH_ROOT" \
   --overlay "$overlay_root/imagenet-train.sqf:ro" --overlay "$overlay_root/imagenet-val.sqf:ro" \

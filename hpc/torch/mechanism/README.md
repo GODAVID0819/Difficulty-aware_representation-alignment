@@ -1,6 +1,6 @@
 # Probing clean latents and spatial correspondence
 
-Use the same Torch environment, offline teacher and VAE cache, ImageNet overlay and CUDA keeper as the training study. The original upload used this archive layout.
+Use the same Torch environment, offline teacher and VAE cache and ImageNet overlay as the training study. The original upload used this archive layout.
 
 ```bash
 cd /scratch/$USER

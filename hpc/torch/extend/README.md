@@ -9,7 +9,7 @@ cat hpc/logs/extend-jobs.tsv
 tail -n 8 hpc/logs/repa_{targets,long}_*.out
 ```
 
-Each job starts and stops the shared CUDA keeper. Smoke runs exercise two updates, reduced evaluation and both schedule endpoints without reading the old checkpoint. Each production job requests one H200 for up to 24 hours. Use targets or long in place of both to submit one job.
+Smoke runs exercise two updates, reduced evaluation and both schedule endpoints without reading the old checkpoint. Each production job requests one H200 for up to 24 hours. Use targets or long in place of both to submit one job.
 
 - targets trains six arms from scratch to 20k. The primary contrast is shuffled minus intact DINO FID. Shuffling permutes the tokens independently per image and update. Global mean broadcasts the mean patch vector. Wrong image rolls the microbatch by one with spatial indices unchanged. Random MLP uses the previous frozen projection.
 - long starts from /scratch/$USER/repa-depth/results/repa-depth-26997680/{training.pt,indices.json,plan.json}. Override DEPTH_SOURCE for another location. Vanilla resumes vanilla. Three copies of DINO 12 use constant 0.5, cosine decay from 0.5 at 20k to zero at 80k, or linear growth to 1.31 at 25k followed by constant alignment. Primary contrast is fade minus fixed FID at 100k. Boost is exploratory. Use --fresh if the original files are unavailable. This trains all four from zero with identical DINO schedules through 20k.

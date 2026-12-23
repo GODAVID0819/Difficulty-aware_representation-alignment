@@ -36,7 +36,6 @@
     "hpc/burst/summarize_run.py": "fdd4ecb331c47337eb1190f542e751bd786dc6c9b7389ca781e5182987a907db",
     "hpc/torch/README.md": "f40a6b70ab0bafe5faa222a81f169e26fd6cfcf716f66719f620da503458aa3c",
     "hpc/torch/check_setup.py": "4856008348bfa26049d38aa1f9770b935b401ab65380a047e3083f5d3d0fdadc",
-    "hpc/torch/cuda_keeper.sh": "bf533fbf4a1f47262c6173d67058f923bfe21050cd2cd3959f353448108c66f8",
     "hpc/torch/full_settings_smoke.sbatch": "cd2d5a77f08c5fba07ce11a785327506ad81d4a93c7fe88803b6be11c8b7c929",
     "hpc/torch/inspect_paths.sh": "7a75a1bf88ac6f2bba405a000996dd29ab1bb67587ea6e991cb3caeee26a6453",
     "hpc/torch/paths.sh": "311c9ec3aa401d10294998fc5e2d853ca1a50755ba03219609618ff679b56e70",

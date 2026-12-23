@@ -16,7 +16,7 @@ cd "$PFT_PROJECT_ROOT"
 source hpc/torch/paths.sh
 
 # Match full training except for the 100-step run length and the first
-# checkpoint/validation trigger. The same CUDA keeper is used by each run.
+# checkpoint/validation trigger.
 export RUN_MODE=train
 export DATA_SOURCE=imagenet
 export BATCH_SIZE="${BATCH_SIZE:-64}"
@@ -35,8 +35,7 @@ failed=0
 for experiment in imnet-pft-b imnet-pft-b-repa; do
   printf 'BENCHMARK_BEGIN %s\n' "$experiment"
   start=$SECONDS
-  keeper_log="$PFT_PROJECT_ROOT/hpc/logs/cuda_keeper_${SLURM_JOB_ID}_${experiment}.log"
-  if EXPERIMENT="$experiment" CUDA_KEEPER_LOG="$keeper_log" bash hpc/torch/run_experiment.sh; then
+  if EXPERIMENT="$experiment" bash hpc/torch/run_experiment.sh; then
     printf 'BENCHMARK_PASS %s wall_seconds=%s\n' "$experiment" "$((SECONDS - start))"
   else
     code=$?

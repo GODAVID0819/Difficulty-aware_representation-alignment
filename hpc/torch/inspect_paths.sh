@@ -4,7 +4,6 @@ set -euo pipefail
 
 source "$(dirname "${BASH_SOURCE[0]}")/paths.sh"
 pft_set_cache_env
-source "$PFT_PROJECT_ROOT/hpc/torch/cuda_keeper.sh"
 
 status=0
 check_file() {
@@ -31,21 +30,7 @@ printf 'PROJECT_ROOT       %s\n' "$PFT_PROJECT_ROOT"
 printf 'ENV_DIR            %s\n' "$PFT_ENV_DIR"
 printf 'HF_HOME            %s\n' "$HF_HOME"
 printf 'TORCH_HOME         %s\n' "$TORCH_HOME"
-printf 'CUDA_KEEPER_LOG    %s\n' "$CUDA_KEEPER_LOG"
 check_file conda.sh "$PFT_CONDA_SH"
-check_executable keeper_python "$CUDA_KEEPER_PYTHON"
-check_file keeper_script "$CUDA_KEEPER_SCRIPT"
-if [[ -x "$CUDA_KEEPER_PYTHON" ]]; then
-  if "$CUDA_KEEPER_PYTHON" -c 'import torch, pynvml' >/dev/null 2>&1; then
-    printf 'OK      keeper_imports    torch, pynvml\n'
-  else
-    printf 'MISSING keeper_imports    torch and/or pynvml in keeper Python\n'
-    status=1
-  fi
-fi
-if ! pft_require_scratch_path "$CUDA_KEEPER_LOG"; then
-  status=1
-fi
 if [[ -x "$PFT_ENV_DIR/bin/python" ]]; then
   check_executable project_python "$PFT_ENV_DIR/bin/python"
   "$PFT_ENV_DIR/bin/python" --version

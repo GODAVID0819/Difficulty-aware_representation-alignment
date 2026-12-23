@@ -1,8 +1,8 @@
 # When should deep supervision end?
 
-Set `export SBATCH_ACCOUNT=your_slurm_account` in your login shell before submission if your cluster requires an allocation. See [Torch setup](../README.md) for the environment and CUDA keeper paths.
+Set `export SBATCH_ACCOUNT=your_slurm_account` in your login shell before submission if your cluster requires an allocation. See [Torch setup](../README.md) for the environment paths.
 
-Run one job per training seed. The fixed arm trains to 100k first and immediately writes `fixed.zip`. The optional Stop20 and Medium50 arms then restart independently from the same original 20k checkpoint. Each job uses one H200, 12 CPUs, 160 GB host memory and the shared CUDA keeper for up to 24 hours.
+Run one job per training seed. The fixed arm trains to 100k first and immediately writes `fixed.zip`. The optional Stop20 and Medium50 arms then restart independently from the same original 20k checkpoint. Each job uses one H200, 12 CPUs and 160 GB of host memory for up to 24 hours.
 
 | Training seed | Read-only source under the project root |
 |---|---|

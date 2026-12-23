@@ -1,6 +1,6 @@
 # Six-layer probes and alignment gradient calibration
 
-The original deployment extracted the following archive next to repa-torch, preserving the previous checkpoints, cached models and environment. Both jobs use the external CUDA keeper.
+The original deployment extracted the following archive next to repa-torch, preserving the previous checkpoints, cached models and environment.
 
 ```bash
 cd /scratch/$USER

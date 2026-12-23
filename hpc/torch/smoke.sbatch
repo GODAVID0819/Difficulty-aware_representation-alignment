@@ -19,8 +19,7 @@ cd "$PFT_PROJECT_ROOT"
 failed=0
 for experiment in imnet-pft-b imnet-pft-b-repa; do
   printf 'SMOKE_BEGIN %s\n' "$experiment"
-  keeper_log="$PFT_PROJECT_ROOT/hpc/logs/cuda_keeper_${SLURM_JOB_ID}_${experiment}.log"
-  if EXPERIMENT="$experiment" CUDA_KEEPER_LOG="$keeper_log" bash hpc/torch/run_experiment.sh; then
+  if EXPERIMENT="$experiment" bash hpc/torch/run_experiment.sh; then
     printf 'SMOKE_PASS %s\n' "$experiment"
   else
     code=$?

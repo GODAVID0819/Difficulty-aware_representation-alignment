@@ -22,7 +22,7 @@ while (( $# )); do
   shift
 done
 mkdir -p hpc/logs results
-for f in cuda_keeper.sh paths.sh depth/{study.py,intervention.py,reference.yaml,readout.py} extend/run.py schedule/{experiment.py,launch.sh,reference-long.json,early.sbatch,noise.sbatch}; do
+for f in paths.sh depth/{study.py,intervention.py,reference.yaml,readout.py} extend/run.py schedule/{experiment.py,launch.sh,reference-long.json,early.sbatch,noise.sbatch}; do
   [[ -s "hpc/torch/$f" ]] || { echo "Missing hpc/torch/$f" >&2; exit 2; }
 done
 if [[ $mode != noise && ! -s results/repa-early-$tag$id/training.pt ]]; then

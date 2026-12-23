@@ -9,7 +9,7 @@ case "$mode" in
   2025|1002025) seeds=("$mode") ;;
   *) echo "Usage: bash hpc/torch/paired/submit.sh [both|2025|1002025] [--smoke] [--run-id ORIGINAL_ID]" >&2; exit 2 ;;
 esac
-for file in paths.sh cuda_keeper.sh depth/{reference.yaml,readout.py,intervention.py,study.py} paired/{paired.py,paired.sbatch,launch.sh}; do
+for file in paths.sh depth/{reference.yaml,readout.py,intervention.py,study.py} paired/{paired.py,paired.sbatch,launch.sh}; do
   [[ -s "hpc/torch/$file" ]] || { echo "Missing hpc/torch/$file" >&2; exit 2; }
 done
 opts=()

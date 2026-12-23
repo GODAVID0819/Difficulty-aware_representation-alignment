@@ -1,6 +1,6 @@
 # Block-12 noise weights and alignment duration
 
-The two independent jobs reuse the depth checkout, the same environment and the external CUDA keeper. Keep the 20k source checkpoint in its original location.
+The two independent jobs reuse the depth checkout and its environment. Keep the 20k source checkpoint in its original location.
 
 ```bash
 cd /scratch/$USER/repa-depth

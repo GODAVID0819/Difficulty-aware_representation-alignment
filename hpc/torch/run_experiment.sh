@@ -81,9 +81,6 @@ if [[ "$data_source" == imagenet ]]; then
 else
   run_python() { "$python_bin" "$@"; }
 fi
-source "$project_root/hpc/torch/cuda_keeper.sh"
-trap stop_cuda_keeper EXIT
-start_cuda_keeper
 run_python "$project_root/hpc/torch/check_setup.py" --require-gpu --data-source "$data_source"
 
 cd "$project_root/patch-forcing"
