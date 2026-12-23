@@ -1,0 +1,143 @@
+{
+  "denoisers": [
+    "vanilla",
+    "repa",
+    "rae",
+    "raev2",
+    "raev2_ig"
+  ],
+  "noise": [
+    0.25,
+    0.55,
+    0.75
+  ],
+  "seeds": [
+    0,
+    1
+  ],
+  "gpus": 1,
+  "cpus_per_gpu": 6,
+  "ram_per_gpu_gb": 48,
+  "walltime": "01:00:00",
+  "steps": 250,
+  "final_noise": 0.04,
+  "tf32": true,
+  "reference": "20261222_interpolation_mechanisms",
+  "inventory": "20261222_natural_midpoint_retrieval",
+  "alpha": 0.5,
+  "conditioning": 1000,
+  "per_proc_batch_size": {
+    "vae": 256,
+    "rae": 32,
+    "raev2": 32
+  },
+  "sampler": "sde",
+  "metrics": [
+    "resnet50_cosine",
+    "rgb_rmse"
+  ],
+  "cases": [
+    {
+      "a": 22,
+      "b": 1044,
+      "c": 1045,
+      "name": "bald eagle"
+    },
+    {
+      "a": 1710,
+      "b": 355,
+      "c": 1711,
+      "name": "llama"
+    },
+    {
+      "a": 340,
+      "b": 1680,
+      "c": 1681,
+      "name": "zebra"
+    },
+    {
+      "a": 317,
+      "b": 1635,
+      "c": 1634,
+      "name": "leafhopper"
+    },
+    {
+      "a": 741,
+      "b": 2483,
+      "c": 2482,
+      "name": "prayer rug"
+    },
+    {
+      "a": 718,
+      "b": 2437,
+      "c": 2436,
+      "name": "pier"
+    },
+    {
+      "a": 1566,
+      "b": 283,
+      "c": 1567,
+      "name": "Persian cat"
+    },
+    {
+      "a": 1508,
+      "b": 254,
+      "c": 1509,
+      "name": "pug"
+    },
+    {
+      "a": 388,
+      "b": 1776,
+      "c": 1777,
+      "name": "giant panda"
+    },
+    {
+      "a": 518,
+      "b": 2037,
+      "c": 2036,
+      "name": "crash helmet"
+    },
+    {
+      "a": 1218,
+      "b": 109,
+      "c": 1219,
+      "name": "brain coral"
+    },
+    {
+      "a": 892,
+      "b": 2784,
+      "c": 2785,
+      "name": "wall clock"
+    },
+    {
+      "a": 793,
+      "b": 2586,
+      "c": 2587,
+      "name": "shower cap"
+    },
+    {
+      "a": 769,
+      "b": 2539,
+      "c": 2538,
+      "name": "rule"
+    },
+    {
+      "a": 2,
+      "b": 1004,
+      "c": 1005,
+      "name": "great white shark"
+    },
+    {
+      "a": 2200,
+      "b": 600,
+      "c": 2201,
+      "name": "hook"
+    },
+    {
+      "a": 727,
+      "b": 2455,
+      "c": 2454,
+      "name": "planetarium"
+    }
+  ]
+}

@@ -4,6 +4,10 @@
 % Optional math commands from https://github.com/goodfeli/dlbook_notation.
 \input{math_commands.tex}
 
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
 \usepackage{hyperref}
 \usepackage{url}
 
@@ -98,28 +102,136 @@
 \subsection{Is Local Spatial Similarity Sufficient?}
 \label{sec:spatial-similarity}
 
-\begin{itemize}
-    \item Define local-versus-distant similarity (LDS) as the difference in mean cosine similarity at Manhattan distance 1 and distances of at least 6. Plot LDS by layer for Vanilla, REPA, and iREPA.
-    \item Compare matched 1k-step continuations of the same SiT checkpoint. A direct LDS reward raised block-8 LDS from 0.117 to 1.101 while FID-50K changed from 44.94 to 45.14.
-    \item Shuffle image identities independently at each grid position. LDS fell by 0.24\% under direct supervision, 74.6\% under REPA, and 84.9\% under iREPA.
-    \item Use position-mean subtraction and double centering to test how much of the score comes from spatial patterns shared across images.
-\end{itemize}
+In a comparison of 27 visual encoders, \href{https://arxiv.org/abs/2512.10794}{Singh et al.\ (2025)}
+find that encoders whose features better distinguish nearby from distant patches tend to
+give lower FID when used as teachers for REPA. We ask whether we can obtain a similar
+benefit without a teacher by directly encouraging this property in the diffusion model.
 
-\subsection{What Information Must the Alignment Target Preserve?}
-\label{sec:alignment-targets}
+Let $h_i$ be the feature at position $i$ on the $16\times16$ grid at the output of a
+SiT block, and let $d_{ij}$ be the Manhattan distance between positions $i$ and $j$.
+Following the \href{https://github.com/End2End-Diffusion/iREPA/blob/main/metrics/spatial_metrics.py}{iREPA implementation},
+we measure local-versus-distant similarity (LDS) for each image as
+\begin{equation}
+    \mathrm{LDS}(h) =
+    \underset{d_{ij}=1}{\mathrm{mean}}\,\cos(h_i,h_j)
+    - \underset{d_{ij}\geq 6}{\mathrm{mean}}\,\cos(h_i,h_j).
+    \label{eq:lds}
+\end{equation}
+We average LDS over the last 10 of 50 Euler steps across 2,000 trajectories with
+matched labels and initial noise. Both REPA and iREPA use DINOv2-B as the teacher.
+During sampling, LDS peaks at the alignment layer (block~8) for REPA
+(0.277) and iREPA (0.479), compared with 0.130 for vanilla SiT
+(Figure~\ref{fig:spatial-similarity}). Direct LDS ($\lambda=0.01$)
+with online weights peaks at block~8 on all 2,000 trajectories.
+Mean LDS falls from 1.109 at block~8 to 0.202 at block~12 and 0.086
+at block~28. The same checkpoint's EMA weights yield 0.144 at block~8.
 
-\begin{itemize}
-    \item Flip the teacher grid to preserve LDS while changing patch correspondence. Discuss why the FID changes had opposite signs for DINO and the frozen random MLP.
-    \item Compare correct DINO targets, shuffled positions, swapped images, and the broadcast image mean against a no-alignment baseline. At block 12, shuffling raised PFT-B FID-10K from 224.09 to 265.38 after 20k updates.
-    \item Tabulate the 100k SiT results for random CNN features, projected VAE patches, and direct regression. Direct regression reached FID-50K 35.30, between Vanilla (41.79) and DINO REPA (19.09). Flag differences in checkpoint sources and training precision.
-    \item Compare masked reconstruction probes across layers. Explain why the MLP's lower shallow reconstruction error did not predict a better FID.
-\end{itemize}
+The models can generate different images from the same initial noise.
+We therefore also evaluate the three 100k models on identical noisy inputs, using two
+noise realizations for each of 1,000 ImageNet validation images. At $s=0.5$, the
+differences relative to vanilla SiT are $+0.149$ for REPA and $+0.443$ for iREPA
+at block~8, and $-0.005$ and $-0.019$, respectively, at block~28.
+
+\paragraph{Directly optimizing LDS.}
+From the same 100k vanilla SiT-XL/2 checkpoint and optimizer state, we minimize
+$\mathcal{L}_{\mathrm{velocity}}-\lambda\,\mathrm{LDS}(h^{(8)})$ for 1,000 updates,
+matching images, noise and diffusion times. For FID, we fix labels and initial noise.
+At $\lambda=0.01$,
+block-8 LDS on fixed inputs rises from 0.117 to 1.101 while FID-50K changes
+from 44.94 to 45.14 (Table~\ref{tab:direct-lds}). The decrease in distant
+patch similarity from 0.619 to $-0.153$ accounts for 78.5\% of the LDS increase.
+No positive $\lambda$ improves FID in this sweep.
+
+% A single horizontal box keeps the two minipages on the same line.
+\begin{figure}[!htbp]
+    \small
+    \setlength{\abovecaptionskip}{6pt}
+    \noindent\hbox to \linewidth{%
+    \begin{minipage}[t]{0.49\linewidth}
+        \vspace{0pt}
+        \centering
+        \includegraphics[width=\linewidth,trim=0 5.4bp 0 3.6bp]{figures/spatial_similarity_compact.pdf}
+        \par\nointerlineskip
+        \caption{\textbf{LDS of intermediate features at each SiT block.}
+        We compare vanilla SiT, SiT\,+\,REPA, SiT\,+\,iREPA, and SiT
+        fine-tuned with the LDS loss (Direct LDS, $\lambda{=}0.01$).
+        The first three models use 100k EMA weights. Direct LDS uses
+        101k online weights.}
+        \label{fig:spatial-similarity}
+    \end{minipage}\hfill%
+    \begin{minipage}[t]{0.48\linewidth}
+        \vspace{0pt}
+        \centering
+        \begingroup
+        % Compute relative drops from the unrounded LDS values.
+        \fontsize{8}{10}\selectfont
+        \setlength{\tabcolsep}{0pt}
+        \renewcommand{\arraystretch}{1.14}
+        \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+            \toprule
+            Method & LDS & LDS after shuffle & Drop & FID$\downarrow$ \\
+            \midrule
+            REPA  & 0.259 & 0.066 & 74.6\% & 19.06$^{\dagger}$ \\
+            iREPA & 0.548 & 0.083 & 84.9\% & \textbf{16.96}$^{\dagger}$ \\
+            \midrule
+            \multicolumn{5}{@{}l@{}}{\textit{Vanilla SiT fine-tuned for 1,000 steps}} \\
+            $\lambda{=}0$    & 0.117 & 0.080 & 32.1\% & \textbf{44.94}\phantom{$^{\dagger}$} \\
+            $\lambda{=}0.01$ & 1.101 & 1.098 & 0.24\% & 45.14\phantom{$^{\dagger}$} \\
+            $\lambda{=}0.05$ & 1.133 & 1.132 & 0.10\% & 45.20\phantom{$^{\dagger}$} \\
+            $\lambda{=}0.20$ & 1.140 & 1.140 & 0.05\% & 46.44\phantom{$^{\dagger}$} \\
+            \bottomrule
+        \end{tabular*}
+        \endgroup
+        \par\nointerlineskip
+        % Switch the caption type only within this minipage.
+        \makeatletter\def\@captype{table}\makeatother
+        \caption{\textbf{Block-8 LDS and FID-50K.}
+        We use online weights for LDS (128 images, $s=0.5$).
+        $^{\dagger}$FID from \href{https://arxiv.org/html/2512.10794v1}{Singh et al.\ (2025, Table~2)}
+        (100k, 250 Euler--Maruyama steps).
+        Our EMA run gives 19.09 for REPA.
+        The 101k sweep uses 50 Euler steps and online weights.}
+        \label{tab:direct-lds}
+    \end{minipage}%
+    }
+\end{figure}
+
+\paragraph{How much of the similarity depends on the image?}
+A smooth feature map shared across images could yield high LDS.
+For each grid position, we independently shuffle block-8 features across
+images within groups of eight. Table~\ref{tab:direct-lds} reports the relative drop
+in LDS across 128 validation images, computed before rounding. Shuffling reduces LDS by 74.6\% for
+REPA and 84.9\% for iREPA, but only 0.24\% for Direct LDS ($\lambda=0.01$).
+
+As a second test, we subtract the mean feature at each position across the 128
+images before computing cosine similarities. This changes the ordering of the
+models. The directly supervised model, which had the highest LDS, now has a
+lower LDS (0.246) than either REPA (0.293) or iREPA (0.548). Its score still
+exceeds that of its matched control (0.119). The mean map can reflect both
+position information and regularities in the images themselves, such as a
+tendency for objects to appear near the center of a crop.
+
+\paragraph{Removing shared structure during training.}
+We repeat the experiment with a doubly centered LDS loss. Before computing LDS,
+we subtract the batch mean at each position and then the spatial mean of the
+remaining features within each image. We train for 10k updates from the same
+100k checkpoint. Since we now evaluate EMA weights with 250 Euler--Maruyama
+steps, we compare to the control trained and evaluated under this protocol.
+FID-10K is 37.24 for $\lambda=0$ and 37.15, 38.02, and 37.70 for
+$\lambda=0.01$, $0.05$, and $0.20$, respectively. With one training seed, we
+cannot establish whether the 0.09 improvement at $\lambda=0.01$ is reproducible.
+
+We can thus substantially increase LDS without improving generation.
+What if we ask each hidden token to predict the clean image content at
+its own position?
+
+\input{alignment_targets}
 
 \subsection{Where and When Should Alignment Be Applied?}
 \label{sec:alignment-depth-and-timing}
 
 \begin{itemize}
-    \item Train with alignment at blocks 4, 8, and 12. Compare the effect of moving the loss deeper for DINO and the random MLP, separately from changing the layer read by a probe.
+    \item Train with alignment at blocks 4, 8, and 12. Compare the effect of moving the loss deeper for DINO and the random MLP.
     \item Compare low-, middle-, and high-noise weighting with uniform alignment. Track how their ranking changes between 20k and 50k updates.
     \item Plot continuous alignment, stopping at 20k, and gradual decay against the same PFT-B baseline. Denoising training continues after the alignment loss reaches zero.
     \item Highlight the effect of training budget. Decaying alignment to zero by 30k beat Vanilla by 5.38 FID points at 50k and trailed it by 0.66 at 100k.
@@ -139,7 +251,7 @@
 \label{sec:discussion}
 
 \begin{itemize}
-    \item Synthesize the difficulty, LDS, and reconstruction results. Explain why each metric alone gives an incomplete prediction of generation quality.
+    \item Synthesize the results on patch difficulty, LDS, and deep supervision with clean VAE latents.
     \item Evaluate the hypothesis that spatially matched clean targets are especially useful early in training. Consider changes in gradient strength and target predictability as alternative explanations.
     \item State the limits of single-seed training comparisons and four image pairs. Discuss how latent norms, effective signal-to-noise ratios, and the classifier affect the perturbation results.
     \item Clarify that both RAEv2 guidance settings use the same trained weights. Propose a matched training comparison with and without shallow supervision, holding the encoder, backbone, and sampler fixed.
@@ -151,7 +263,8 @@
 % \bibliography{iclr2025_conference}
 % \bibliographystyle{iclr2025_conference}
 
-% \appendix
-% \section{Appendix}
+\clearpage
+\appendix
+\input{agent_log}
 
 \end{document}

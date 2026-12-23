@@ -1,0 +1,79 @@
+\section{Agent Log}
+\label{app:agent-log}
+
+\subsection{My contributions and use of Codex}
+
+I led the design and analysis of three studies. I tested whether directly
+optimizing LDS improves image generation in SiT and whether REPA can
+improve generation without a separate pretrained vision encoder. I also
+compared image generation in VAE and RAE latent spaces. My teammates ran
+the main PFT-B comparisons. OpenAI Codex helped implement and debug PyTorch
+code, manage Slurm jobs, plot results, and draft this log.
+
+\subsection{Where Codex went wrong}
+
+% Dec. 22. See 20261222_sit_lds_layers/runs/{trajectory,trajectory_online}/done.json.
+\paragraph{A misleading LDS plot.}
+Codex reported an updated figure, but the PDF still showed the old one.
+After recompilation, I questioned why block-8 local-versus-distant
+similarity (LDS) was 0.144 during sampling versus 1.101 on fixed inputs.
+I asked Codex to replay the same 2,000 labels and noise seeds, changing
+only the weights from EMA to online. LDS reached 1.109.
+
+% Dec. 9. See 20261209_sit_sra2/train_sra2.py and sra2_model.py.
+\paragraph{A missing detail in the loss.}
+I asked Codex to check its proposed SRA~2 comparison. It had overlooked
+whether to sum or average the per-image errors, a factor of 4,096 in
+gradient scale. I kept our VAE fixed when Codex proposed switching it.
+We used mean Smooth L1 and reported an SRA~2 variant.
+
+% Dec. 21--22. See 20261222_interpolation_mechanisms/results/direct_points.csv.
+\paragraph{Losing the research question.}
+My open-ended request about cat--dog interpolation grew into seven
+experiments. Codex highlighted classifier scores from direct decoding,
+which bypassed the denoiser. I refocused the study on recovering a known
+16-pixel shift, using equal-length random perturbations as controls and
+testing REPA on and off within each latent space.
+
+% Dec. 7 and 22. See 20261207_pft_repa_20k_fork_wrong_bs and
+% 20261222_natural_midpoint_retrieval/retrieve.py.
+\paragraph{Two implementation errors.}
+I stopped a PFT-B run after Codex carried over a pilot batch of 16
+when the reference used 256. A retrieval script crashed comparing CSV
+strings with integers. Converting class IDs to integers let us reuse
+all 94 verified feature files.
+
+\subsection{How I designed and verified the experiments}
+
+% Dec. 7--8. See 20261208_spatial_shuffle_residual/runs/20261208_ab/six/summary.csv
+% and 20261208_sit_lds_fid50k/runs/20261208_fid50k/summary.json.
+\paragraph{Could a spatial loss replace the teacher?}
+I turned iREPA's observation about teacher features into a test on the
+student. From the same SiT checkpoint, I compared 1,000 updates with
+and without a block-8 LDS reward. The reward raised LDS from 0.117 to
+1.101, yet FID-50K went from 44.94 to 45.14.
+
+I suspected a smooth grid shared across images could earn the reward.
+Such a grid would survive shuffling image identities independently at
+each position. On 128 images, shuffling reduced LDS by only 0.24\% for
+Direct LDS versus 74.6\% for REPA. That led me to try targets tied
+to the content of each image.
+
+% Dec. 8--10. See 20261208_sit_clean_cnn, 20261209_sit_latent_expansion,
+% 20261209_sit_sra2 and 20261210_sit_100k_vanilla_repa_fid50k.
+\paragraph{Could alignment help without a separate pretrained vision encoder?}
+Inspired by RAEv2, I proposed predicting the clean VAE patch underlying
+each noisy input patch. I also checked for target collapse. After 25k
+updates, the trainable RGB encoder's effective rank had fallen from 21.68
+to 1.01, while its frozen counterpart stayed at 21.68.
+
+With the same head and cosine loss, 100k EMA FID-50K was 40.81 for a
+frozen random CNN on RGB, 37.04 for a linear projection of VAE patches,
+and 36.52 for a frozen random MLP on those patches. Direct regression
+reached 35.30, between vanilla SiT (41.79) and DINO REPA (19.09). Since
+regression changed the head and loss, I could not credit the target alone.
+
+\paragraph{Implementation checks.}
+On synthetic inputs, Codex verified that our differentiable LDS matched
+iREPA within $10^{-6}$, all 256 latent patches appeared in the correct
+order, and the linear projection preserved pairwise cosines.

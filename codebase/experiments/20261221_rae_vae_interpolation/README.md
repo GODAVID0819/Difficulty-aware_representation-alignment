@@ -2,6 +2,8 @@
 
 首轮推理和监控均已完成。两项作业均正常退出，104 个分片和 1,352 条测量记录通过校验。可从[实验发现与局限](FINDINGS.md)和[离线图册](private/overview.html)开始查看。
 
+[单页说明图（中文）](private/cat_dog_interpolation_zh.pdf) · [English figure](private/cat_dog_interpolation_en.pdf) 选用 t = 0.25。A、C 展示第 0 对图像、种子 0 的完整路径和分数，B、D 汇总全部 4 对。用安装了 PyMuPDF 和 Matplotlib 的 Python 在本目录运行 `python interpolation_figure.py` 可从原分片生成 PDF 和 PNG，无需 GPU。
+
 ## 在 Slurm 终端查看
 
 在本实验目录运行以下命令。第一条直接显示第 0 对、种子 0 的示例和全组均值。第二条从已保存的 CSV 读取指定图像对和种子，只用 Python 标准库，无需 GPU、浏览器或图形界面。图像对可选 0 到 3，种子可选 0 和 1。
@@ -100,6 +102,16 @@ source environment.sh
 ```
 
 ## 权重来源
+
+### 插值时的扩散模型训练量
+
+首轮只做推理。两份 SiT 的检查点都记录了 100,000 步、全局批量 256、梯度累积 1 步，分别处理 2,560 万个图像样本，约为 ImageNet 的 20 轮。Vanilla 使用 FP16，REPA 使用 BF16。[RAEv2 的训练配置](https://github.com/nanovisionx/RAEv2/blob/main/configs/stage2/training/imagenet-dinov3l-k7.yaml)给出全局批量 1,024，检查点记录 80 轮、100,080 步。因此 RAEv2 和 SiT 的更新次数相近，RAEv2 处理的图像样本约为 SiT 的 4 倍。
+
+原版 RAE 的训练量**推测为 800 轮**。文件没有步数或轮数。作者的[无引导配置](https://github.com/bytetriper/RAE/blob/main/configs/stage2/sampling/ImageNet256/DiTDHXL-DINOv2-B.yaml)与 [AutoGuidance 配置](https://github.com/bytetriper/RAE/blob/main/configs/stage2/sampling/ImageNet256/DiTDHXL-DINOv2-B_AG.yaml)共用本实验加载的 DiT-DH-XL 主权重。后者的引导强度 1.42 和第 14 轮小模型对应[论文附录 I](https://arxiv.org/html/2510.11690v1#A9)的 800 轮主模型。本次没有使用该引导。论文也报告了 80 轮的实验，不能仅凭模型名称确定训练量。
+
+以上轮数不含自编码器训练。按 [SD-VAE ft-MSE 模型卡](https://huggingface.co/stabilityai/sd-vae-ft-mse#decoder-finetuning)，基础模型训练了 246,803 步，之后仅对解码器微调 313,198 步和 280,000 步。[RAE](https://arxiv.org/html/2510.11690v1#A3) 和 [RAEv2](https://arxiv.org/html/2605.18324v2#A1) 使用冻结的预训练视觉编码器，各自的解码器在 ImageNet 上训练 16 轮。
+
+### 采样权重
 
 SiT 直接读取两个训练检查点中的 `ema` 字段。[RAE 论文附录](https://arxiv.org/html/2510.11690v1)说明作者只报告 EMA 结果，[官方 ImageNet-256 配置](https://github.com/bytetriper/RAE/blob/a4d18c4db766419cbe7cb8c02cd9f7ceb0ec9041/configs/stage2/sampling/ImageNet256/DiTDHXL-DINOv2-B.yaml)指定了发布的 `stage2_model.pt`。该文件头是单独的模型参数字典，没有区分在线权重和 EMA 的字段。因此可以核对文件是否与发布版一致，不能仅凭文件头独立验证 EMA 来源。原版 RAE 的参考采样为 ODE Euler 50 步，统一到项目的 SDE 采样后不能直接对照论文的 FID。
 

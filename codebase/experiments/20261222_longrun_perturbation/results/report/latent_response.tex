@@ -1,0 +1,27 @@
+% Insert below the existing subsection heading and label.
+We test VAE + SiT-XL/2 (7M updates) and DINOv2-B RAE + DiT-DH-XL on eight
+$256\times256$ photos. We shift each photo 16 pixels right before encoding.
+A random latent edit matches both the shift's edit norm and the resulting latent
+norm within each model. We match the unedited signal-to-noise ratio (SNR) at
+0.669 and run 250 Euler--Maruyama steps with the null class, sharing noise
+across edits for each of two seeds.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/latent_response.pdf}
+    \caption{\textbf{Responses to random edits and spatial shifts.}
+    (a) Denoised outputs for image 2, seed 0.
+    (b) RGB RMSE relative to the unedited output, averaged over seeds
+    before dividing. The dashed line marks equal changes.
+    (c) We move only the red disk 16 pixels right. Gray masks both disk
+    positions. (d) RMSE over the remaining pixels.
+    Lines pair models by image. Shading marks image 2.}
+    \label{fig:latent-response}
+\end{figure}
+
+On all eight photos the VAE responds more to the random edit and the RAE
+more to the shift (Fig.~\ref{fig:latent-response}a,b). Ratios of mean RMSE
+are 1.30 and 0.31, respectively, versus 1.48 and 0.55 with direct decoding.
+Outside the moving disk, RAE changes more on all eight backgrounds
+(mean RMSE 0.049 vs.\ 0.029). This ordering reverses on average at SNR 0.111.
+These system comparisons leave the causal effect of REPA open.

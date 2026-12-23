@@ -1,0 +1,82 @@
+{
+  "purpose": "RQ2 paired REPA continuations",
+  "models": [
+    "vae_off",
+    "vae_on",
+    "rae_off",
+    "rae_on"
+  ],
+  "classes": [
+    283,
+    207,
+    219,
+    284,
+    805,
+    950,
+    409,
+    779
+  ],
+  "scenes": [
+    "disk",
+    "photo"
+  ],
+  "shift_px": 16,
+  "radius_px": 32,
+  "tint": 0.15,
+  "noise": [
+    0.25,
+    0.55,
+    0.75
+  ],
+  "seeds": [
+    0,
+    1
+  ],
+  "null_label": 1000,
+  "steps": 250,
+  "final_noise": 0.04,
+  "batch_limit": 32,
+  "tf32": true,
+  "gpus": 1,
+  "cpus_per_gpu": 6,
+  "ram_per_gpu_gb": 48,
+  "walltime": "01:00:00",
+  "comparisons": [
+    [
+      "vae_off",
+      "vae_on"
+    ],
+    [
+      "rae_off",
+      "rae_on"
+    ]
+  ],
+  "train": {
+    "seed": 0,
+    "updates": 256,
+    "global_batch": 256,
+    "micro_batch": 8,
+    "accumulate": 32,
+    "precision": "bf16",
+    "workers": 4,
+    "prefetch": 2,
+    "drop": 0.1,
+    "time": "uniform",
+    "lr": 1e-05,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "wd": 0.0,
+    "clip": 1.0,
+    "ema": 0.99,
+    "block": 8,
+    "projector_width": 2048,
+    "align": {
+      "off": 0.0,
+      "on": 0.5
+    },
+    "checkpoint_every": 32
+  }
+}

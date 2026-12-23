@@ -1,0 +1,32 @@
+{
+  "space": "raev2",
+  "images": 1000,
+  "unique": 1000,
+  "pairs": 499500,
+  "candidates": 498501000,
+  "feature_dims": 262144,
+  "reference_max_rms_delta": 8.940910634080979e-08,
+  "first": {
+    "rank": 1,
+    "r": 0.6191568402430837,
+    "alpha": 0.2944614703059696,
+    "a": 314,
+    "a_label": "cockroach",
+    "b": 731,
+    "b_label": "plunger",
+    "c": 727,
+    "c_label": "planetarium",
+    "ab_rms": 1.2615707245218135,
+    "bc_rms": 1.766591866819286,
+    "ac_rms": 1.9287802678018164
+  },
+  "median_r": 0.7556608149992741,
+  "r_below_half": 0,
+  "unique_winners": 675,
+  "most_frequent": {
+    "index": 265,
+    "name": "toy poodle",
+    "latent_rms": 0.8384281457384168,
+    "nearest_count": 37210
+  }
+}

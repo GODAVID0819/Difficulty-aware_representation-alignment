@@ -1,0 +1,32 @@
+{
+  "space": "vae",
+  "images": 1000,
+  "unique": 1000,
+  "pairs": 499500,
+  "candidates": 498501000,
+  "feature_dims": 4096,
+  "reference_max_rms_delta": 0.0001624832978277535,
+  "first": {
+    "rank": 1,
+    "r": 0.2763116132171057,
+    "alpha": 0.501463328884846,
+    "a": 126,
+    "a_label": "isopod",
+    "b": 92,
+    "b_label": "bee eater",
+    "c": 530,
+    "c_label": "digital clock",
+    "ab_rms": 1.4205914471749652,
+    "bc_rms": 1.4142358021562302,
+    "ac_rms": 2.48117356348628
+  },
+  "median_r": 0.6834830416709713,
+  "r_below_half": 10779,
+  "unique_winners": 417,
+  "most_frequent": {
+    "index": 342,
+    "name": "wild boar",
+    "latent_rms": 0.5605599483133977,
+    "nearest_count": 125132
+  }
+}

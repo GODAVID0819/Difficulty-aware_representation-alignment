@@ -1,0 +1,32 @@
+{
+  "space": "raev2",
+  "images": 3000,
+  "unique": 3000,
+  "pairs": 4498500,
+  "candidates": 13486503000,
+  "feature_dims": 262144,
+  "reference_max_rms_delta": 8.940910634080979e-08,
+  "first": {
+    "rank": 1,
+    "r": 0.5711970332633552,
+    "alpha": 0.7706367623474051,
+    "a": 393,
+    "a_label": "anemone fish",
+    "b": 481,
+    "b_label": "cassette",
+    "c": 1963,
+    "c_label": "cassette",
+    "ab_rms": 1.8334676452852643,
+    "bc_rms": 1.1014225098088513,
+    "ac_rms": 1.9923079261699654
+  },
+  "median_r": 0.7423652855598935,
+  "r_below_half": 0,
+  "unique_winners": 2482,
+  "most_frequent": {
+    "index": 1349,
+    "name": "Norwegian elkhound",
+    "latent_rms": 0.8454547999576854,
+    "nearest_count": 97888
+  }
+}

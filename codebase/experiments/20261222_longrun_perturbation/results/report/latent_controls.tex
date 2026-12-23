@@ -1,0 +1,58 @@
+\section{Controls for the Latent Perturbation Experiments}
+\label{app:latent-controls}
+
+\paragraph{Matching edits.}
+For an image $x$, let $z=E(x)$ and let $\delta=E(x_{\rm shift})-z$.
+We fill the exposed left strip with the image's mean RGB values.
+The random control retains the component of $\delta$ parallel to $z$ and
+replaces its perpendicular component with an isotropic Gaussian direction in
+the orthogonal subspace, rescaled to the same length. This preserves
+$\|\delta\|$ and $\|z+\delta\|$ within a model.
+The mean $\|\delta\|/\|z\|$ is 1.00 for VAE and 0.73 for RAE.
+The test therefore concerns large perturbations.
+
+\paragraph{Matching noise.}
+We choose $s$ from each unedited latent so that
+$((1-s)\,\mathrm{RMS}(z)/s)^2$ equals the target SNR.
+All edits within a model share $s$, the initial Gaussian noise and the
+noise draws at each sampling step. The fixed-time control uses $s=0.55$
+for both models. Direct decoding skips noise and diffusion.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{\textbf{Sensitivity to noise and direct decoding.}
+    Shift and random report RGB RMSE for whole photos.
+    Ratio divides the unrounded mean random RMSE by the mean shift RMSE.
+    Outside measures RMSE outside both disk positions. Color measures
+    the projection defined below. Each column averages over eight images
+    after averaging the two seeds per image.}
+    \label{tab:latent-controls}
+    \begingroup
+    \fontsize{8}{10}\selectfont
+    \setlength{\tabcolsep}{0pt}
+    \renewcommand{\arraystretch}{1.14}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+    \toprule
+    & \multicolumn{2}{c}{Shift} & \multicolumn{2}{c}{Random}
+    & \multicolumn{2}{c}{Ratio} & \multicolumn{2}{c}{Outside}
+    & \multicolumn{2}{c}{Color}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+    Condition & VAE & RAE & VAE & RAE & VAE & RAE & VAE & RAE & VAE & RAE\\
+    \midrule
+    \input{perturbation_rows}
+    \end{tabular*}
+    \endgroup
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=\linewidth]{figures/disk_recolor.pdf}
+    \caption{\textbf{Changing the disk color in place.}
+    We draw a disk of radius 32 pixels on a grayscale image and switch
+    its color from red to green before encoding. For input difference $d$
+    and paired output difference $y$, the color projection is
+    $\langle y,d\rangle/\|d\|^2$. A value of one preserves the component
+    along $d$. Other changes can still occur. Denoised examples use
+    image 2, seed 0 and baseline SNR 0.669.}
+    \label{fig:disk-recolor}
+\end{figure}

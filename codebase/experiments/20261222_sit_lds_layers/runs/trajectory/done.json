@@ -1,0 +1,23 @@
+{
+  "protocol": "trajectory",
+  "samples": 2000,
+  "weights": "ema",
+  "sampler": "Euler",
+  "steps": 50,
+  "last": 10,
+  "dtype": "bf16",
+  "batch": 16,
+  "direct_lambda": 0.01,
+  "checkpoints": {
+    "Vanilla": 100000,
+    "REPA": 100000,
+    "iREPA": 100000,
+    "Direct LDS": 101000
+  },
+  "block_8": {
+    "SiT without REPA": 0.12988855,
+    "dinov2-vit-b repa": 0.2773737,
+    "dinov2-vit-b irepa": 0.47924788,
+    "Direct LDS": 0.14357448411136867
+  }
+}

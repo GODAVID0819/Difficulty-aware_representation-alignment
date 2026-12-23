@@ -1,0 +1,7 @@
+__pycache__/
+runs/*/logs/
+runs/*/shards/
+runs/*/mpl/
+runs/*/*.lock
+runs/*/*.tmp
+runs/*/current.jobs

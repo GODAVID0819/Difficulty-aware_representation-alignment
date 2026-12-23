@@ -1,0 +1,123 @@
+% The two panels share a 5.5-inch canvas. Coordinates are PDF points.
+% A score is specified once per row and sets both the bar length and label.
+\begingroup%
+\definecolor{dsink}{HTML}{192B3C}%
+\definecolor{dsgray}{HTML}{526679}%
+\definecolor{dsline}{HTML}{CFD9E1}%
+\definecolor{dsblue}{HTML}{165FA8}%
+\definecolor{dsteal}{HTML}{00766D}%
+\definecolor{dsmuted}{HTML}{74889C}%
+\definecolor{dsproject}{HTML}{53AAA2}%
+\begin{tikzpicture}[
+    x=1bp, y=-1bp, text=dsink, inner sep=0pt, outer sep=0pt,
+    font=\sffamily\fontsize{8}{9}\selectfont,
+    heading/.style={anchor=west, font=\sffamily\bfseries\fontsize{9}{10}\selectfont},
+    smalltext/.style={font=\sffamily\fontsize{7}{8}\selectfont, text=dsgray},
+    pathline/.style={line width=.85bp, line join=round, draw=dsgray},
+    flow/.style={pathline, -{Stealth[length=3.8bp,width=3.7bp]}},
+    layer/.style={rounded corners=2bp, minimum height=17bp,
+        minimum width=52bp, line width=.65bp, draw=dsblue!65,
+        fill=dsblue!6, text=dsblue},
+    choice/.style={layer,minimum height=14bp,draw=dsproject,fill=dsteal!5,
+        text=dsteal,font=\sffamily\fontsize{7}{8}\selectfont},
+    loss/.style={rounded corners=2bp, minimum height=24bp,
+        minimum width=74bp, align=center, text=white, font=\sffamily\fontsize{8}{10}\selectfont}
+]
+    \path[use as bounding box] (0,0) rectangle (396,150);
+    \node[heading] at (0,6) {(a) Four targets for block 8};
+    \node[heading] at (179,6) {(b) SiT-XL/2 at 100k updates};
+    \draw[dsline,line width=.6bp] (0,16) -- (164,16) (179,16) -- (396,16);
+
+    % The image, its latent and the noisy input share a patch index.
+    % Color and intensity are schematic, not measured feature values.
+    \foreach \xbase/\tint/\noisy in {2.5/dsmuted/0,48/dsteal/0,90/dsblue/1}{
+        \begin{scope}[shift={(\xbase,22)},scale=.79]
+            \foreach \i in {0,...,15}{
+                \foreach \j in {0,...,15}{
+                    \pgfmathtruncatemacro{\shadevalue}{
+                        \noisy ? 10+mod(37*\i+57*\j+31*\i*\j,78)
+                               : max(12,90-(\i-6)^2-1.25*(\j-8)^2)}
+                    \fill[\tint!\shadevalue] (1.5*\i,1.5*\j) rectangle ++(1.41,1.41);
+                }
+            }
+            \draw[white,line width=1.3bp] (8.95,11.95) rectangle ++(1.5,1.5);
+            \draw[dsink,line width=.6bp] (8.95,11.95) rectangle ++(1.5,1.5);
+        \end{scope}
+    }
+    \node at (12,48) {RGB $x$};
+    \node at (57.5,48) {Clean $z$};
+    \node at (99.5,48) {Noisy $z_s$};
+    \draw[flow] (23.5,31.5) -- (46,31.5);
+    \node[smalltext] at (34.75,25) {VAE};
+    \draw[flow] (69,31.5) -- (88,31.5);
+    \node[smalltext] at (78.5,25) {Noise};
+
+    % Shared velocity path and trainable block-8 prediction head.
+    \node[layer,minimum width=45bp] (early) at (141.5,31.5) {Blocks 1--8};
+    \node[layer,minimum width=45bp] (late) at (141.5,93) {Blocks 9--28};
+    \draw[flow] (111,31.5) -- (early.west);
+    \draw[flow] (early.south) -- (late.north);
+    \node[layer,minimum width=23bp,minimum height=22bp,align=center,
+          draw=dsteal!70,fill=dsteal!7,text=dsteal,font=\sffamily\fontsize{7}{8}\selectfont]
+        (head) at (111,70) {Head\\$g_\phi$};
+    \draw[flow,draw=dsteal] (141.5,70) -- (head.east);
+    \fill[dsgray] (141.5,70) circle (1.55bp);
+    \node[text=dsteal] at (132,59) {$h_i^{(8)}$};
+
+    % Alternatives are ordered like the four locally trained rows in (b).
+    \node[choice,minimum width=20bp,draw=dsmuted,fill=dsmuted!9,text=dsgray]
+        (cnn) at (11,76) {CNN};
+    \node[choice,minimum width=22bp] (linear) at (34.5,76) {Linear};
+    \node[choice,minimum width=18bp] (mlp) at (57.5,76) {MLP};
+    \draw[flow] (11,54) -- (cnn.north);
+    \node[text=dsgray] at (18,61) {$x_i$};
+    \draw[flow,draw=dsteal] (57.5,54) -- (mlp.north);
+    \draw[flow,draw=dsteal] (57.5,62) -| (linear.north);
+    % Direct regression uses the clean patch without a target-side map.
+    \draw[flow,draw=dsteal] (57.5,62) -| (72.5,83);
+    \node[text=dsteal,anchor=west] at (75,75) {$u_i{=}z_i$};
+    \fill[dsteal] (57.5,62) circle (1.35bp);
+    \node[text=dsteal] at (65,56.8) {$z_i$};
+    \draw[draw=dsgray!70,line width=.6bp] (1,85) -- (1,91) -- (93,91) -- (93,85);
+    \node[smalltext,fill=white,inner xsep=3bp] at (47,91) {One target per run};
+
+    \node[loss,fill=dsteal,minimum width=85bp] (aux) at (47,135)
+        {\textbf{Auxiliary loss}\\$\lambda\,\ell(\hat u_i,u_i)$};
+    \node[loss,fill=dsblue,minimum width=66bp] (main) at (130,135)
+        {\textbf{Velocity loss}\\$\mathrm{MSE}(\hat v,\epsilon-z)$};
+    \draw[flow,draw=dsteal] (27,97) -- (27,123);
+    \draw[flow,draw=dsteal,rounded corners=2bp] (head.south) -- (111,107) -- (69,107) -- (69,123);
+    \draw[flow] (late.south) -- (141.5,123);
+    \node[text=dsteal] at (35,109) {$u_i$};
+    \node[text=dsteal] at (87,101) {$\hat u_i$};
+    \node[text=dsblue] at (149,112) {$\hat v$};
+
+    % FID-50K bars start at zero. Daggers distinguish released checkpoints.
+    \node[smalltext,anchor=west] at (179,26) {Target};
+    \node[smalltext] at (238,26) {Dim.};
+    \node[smalltext] at (273,26) {Loss};
+    \node[smalltext] at (349,26) {FID-50K $\downarrow$};
+    \draw[dsline,line width=.5bp] (179,34) -- (396,34);
+    \fill[dsteal!6] (177,99) rectangle (396,115);
+    \foreach \tick in {0,20,40}{
+        \draw[dsline,line width=.5bp] (302+1.55*\tick,35) -- (302+1.55*\tick,132);
+        \node[smalltext] at (302+1.55*\tick,142) {\tick};
+    }
+    \newcommand{\dscos}{$-$Cosine sim.}
+    \newcommand{\dsrow}[7][]{%
+        \node[anchor=west] at (179,#2) {#1#3};
+        \node at (238,#2) {#4};
+        \node at (273,#2) {#5};
+        \fill[#7] (302,#2-3.6) rectangle (302+1.55*#6,#2+3.6);
+        \node[anchor=east] at (395,#2) {#1#6};
+    }
+    \dsrow{43}{Vanilla$^\dagger$}{--}{--}{41.79}{dsmuted}
+    \dsrow{59}{RGB CNN}{768}{\dscos}{40.81}{dsmuted}
+    \dsrow{75}{VAE linear}{768}{\dscos}{37.04}{dsproject}
+    \dsrow{91}{VAE MLP}{768}{\dscos}{36.52}{dsproject}
+    \dsrow[\bfseries\color{dsteal}]{107}{VAE direct}{16}{Smooth $\ell_1$}{35.30}{dsteal}
+    \dsrow{123}{DINO REPA$^\dagger$}{768}{\dscos}{19.09}{dsblue}
+    \draw[dsline,line width=.5bp] (179,132) -- (396,132);
+    \node[smalltext,anchor=west] at (179,142) {$^\dagger$ Public checkpoint};
+\end{tikzpicture}%
+\endgroup%

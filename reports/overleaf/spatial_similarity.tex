@@ -1,0 +1,116 @@
+\subsection{Is Local Spatial Similarity Sufficient?}
+\label{sec:spatial-similarity}
+
+In a comparison of 27 visual encoders used as alignment targets for REPA,
+generation quality correlated more strongly with the spatial structure of the
+encoder features than with their semantic content, as measured by linear probing
+accuracy~\citep{singh2025irepa}. We therefore ask whether we can improve generation
+without a teacher by directly encouraging the diffusion model to assign more
+similar features to nearby patches than to distant ones.
+
+For patch features $h_i$ on a $16\times16$ grid, we follow the
+\href{https://github.com/End2End-Diffusion/iREPA/blob/main/metrics/spatial_metrics.py}{iREPA implementation}
+and define local-versus-distant similarity (LDS) using Manhattan distance $d_{ij}$.
+\begin{equation}
+    \mathrm{LDS}(h) =
+    \underset{d_{ij}=1}{\mathrm{mean}}\,\cos(h_i,h_j)
+    - \underset{d_{ij}\geq 6}{\mathrm{mean}}\,\cos(h_i,h_j).
+    \label{eq:lds}
+\end{equation}
+
+We average LDS over the last 10 of 50 Euler steps across 2,000 trajectories with
+matched labels and initial noise. With DINOv2-B as the teacher, LDS peaks
+at the alignment layer (block~8) for both REPA and iREPA
+(Figure~\ref{fig:spatial-similarity}). On identical noisy inputs at
+$s=0.5$, the two 100k EMA models exceed vanilla SiT by 0.149 and 0.443 at
+block~8, respectively. This gap largely disappears by block~28.
+
+\paragraph{Directly optimizing LDS.}
+From the same 100k vanilla SiT-XL/2 checkpoint and optimizer state, we minimize
+$\mathcal{L}_{\mathrm{velocity}}-\lambda\,\mathrm{LDS}(h^{(8)})$ for 1,000
+updates with identical images, noise, and diffusion times across runs.
+At $\lambda=0.01$, block-8 LDS on fixed inputs rises from 0.117 to 1.101
+with online weights. With matched labels and initial noise, FID-50K
+changes from 44.94 to 45.14 (Table~\ref{tab:direct-lds}). Reduced similarity
+between distant patches accounts for 78.5\% of the LDS increase.
+
+During sampling with online weights, Direct LDS peaks at block~8 on all
+2,000 trajectories (Figure~\ref{fig:spatial-similarity}). Mean LDS falls
+from 1.109 at block~8 to 0.202 at block~12 and 0.086 at block~28.
+With the same labels and initial noise, the EMA weights of this checkpoint
+yield a block-8 LDS of 0.144. After 1,000 updates, the 100k EMA still
+carries a weight of $0.9999^{1000}\approx0.905$.
+
+% A single horizontal box keeps the two minipages on the same line.
+\begin{figure}[!htbp]
+    \small
+    \setlength{\abovecaptionskip}{6pt}
+    \noindent\hbox to \linewidth{%
+    \begin{minipage}[t]{0.49\linewidth}
+        \vspace{0pt}
+        \centering
+        \includegraphics[width=\linewidth,trim=0 5.4bp 0 3.6bp]{figures/spatial_similarity_compact.pdf}
+        \par\nointerlineskip
+        \caption{\textbf{LDS of intermediate features at each SiT block.}
+        We compare vanilla SiT, SiT\,+\,REPA, SiT\,+\,iREPA, and SiT
+        fine-tuned with the LDS loss (Direct LDS, $\lambda{=}0.01$).
+        The first three models use 100k EMA weights. Direct LDS uses
+        101k online weights.}
+        \label{fig:spatial-similarity}
+    \end{minipage}\hfill%
+    \begin{minipage}[t]{0.48\linewidth}
+        \vspace{0pt}
+        \centering
+        \begingroup
+        % Compute relative drops from the unrounded LDS values.
+        \fontsize{8}{10}\selectfont
+        \setlength{\tabcolsep}{0pt}
+        \renewcommand{\arraystretch}{1.14}
+        \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+            \toprule
+            Method & LDS & LDS after shuffle & Drop & FID$\downarrow$ \\
+            \midrule
+            REPA  & 0.259 & 0.066 & 74.6\% & 19.06$^{\dagger}$ \\
+            iREPA & 0.548 & 0.083 & 84.9\% & \textbf{16.96}$^{\dagger}$ \\
+            \midrule
+            \multicolumn{5}{@{}l@{}}{\textit{Vanilla SiT fine-tuned for 1,000 steps}} \\
+            $\lambda{=}0$    & 0.117 & 0.080 & 32.1\% & \textbf{44.94}\phantom{$^{\dagger}$} \\
+            $\lambda{=}0.01$ & 1.101 & 1.098 & 0.24\% & 45.14\phantom{$^{\dagger}$} \\
+            $\lambda{=}0.05$ & 1.133 & 1.132 & 0.10\% & 45.20\phantom{$^{\dagger}$} \\
+            $\lambda{=}0.20$ & 1.140 & 1.140 & 0.05\% & 46.44\phantom{$^{\dagger}$} \\
+            \bottomrule
+        \end{tabular*}
+        \endgroup
+        \par\nointerlineskip
+        % Switch the caption type only within this minipage.
+        \makeatletter\def\@captype{table}\makeatother
+        \caption{\textbf{Block-8 LDS and FID-50K.}
+        We use online weights for LDS (128 images, $s=0.5$).
+        $^{\dagger}$FID from \href{https://arxiv.org/html/2512.10794v1}{Singh et al.\ (2025, Table~2)}
+        (100k, 250 Euler--Maruyama steps).
+        Our EMA run gives 19.09 for REPA.
+        The 101k sweep uses 50 Euler steps and online weights.}
+        \label{tab:direct-lds}
+    \end{minipage}%
+    }
+\end{figure}
+
+\paragraph{Dependence on image content.}
+A smooth feature map shared across images could also yield high LDS.
+We use the 128 validation images in Table~\ref{tab:direct-lds} and
+compute the relative drop in LDS before rounding.
+We independently shuffle block-8 features at each grid position
+within groups of eight images. LDS falls by 74.6\% for REPA and 84.9\% for
+iREPA, but only 0.24\% for Direct LDS.
+After subtracting the mean feature at each position across all 128 images,
+the directly supervised model scores below REPA and iREPA but above its
+matched control.
+
+We also train for 10k updates from the same checkpoint, subtracting the batch
+mean at each position and then each image's spatial mean before computing LDS.
+With EMA weights and 250 Euler--Maruyama steps, the best FID-10K is 37.15
+versus 37.24 for the control. This small difference is based on one training seed.
+
+Thus, directly increasing LDS did not reliably improve generation.
+What if we ask each hidden token to predict the clean image content at
+its own position?

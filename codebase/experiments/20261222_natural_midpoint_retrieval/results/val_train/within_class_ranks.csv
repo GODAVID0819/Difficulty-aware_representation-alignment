@@ -1,0 +1,4 @@
+space,pairs,candidates_per_pair,correct_nearest,correct_fraction,classes_with_hit,median_rank,median_r,peak_id_top100,peak_count_top100
+vae,3000,2998,3,0.001,3,1111.0,0.8644167962154812,92,62
+rae,3000,2998,996,0.332,523,4.0,0.85899695185621,126,81
+raev2,3000,2998,919,0.30633333333333335,541,6.0,0.8592431070719213,481,92

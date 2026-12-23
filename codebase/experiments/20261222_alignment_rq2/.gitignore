@@ -1,0 +1,11 @@
+/cache/
+/logs/
+/private/
+/shards/
+/*.tmp
+/current.jobs
+/submit.lock
+/worker.lock
+/jobs.tsv
+/*.partial
+/checkpoints/

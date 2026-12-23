@@ -1,0 +1,32 @@
+{
+  "space": "vae",
+  "images": 3000,
+  "unique": 3000,
+  "pairs": 4498500,
+  "candidates": 13486503000,
+  "feature_dims": 4096,
+  "reference_max_rms_delta": 0.0001624832978277535,
+  "first": {
+    "rank": 1,
+    "r": 0.24738527244856065,
+    "alpha": 0.5033036665274047,
+    "a": 1837,
+    "a_label": "ballpoint",
+    "b": 92,
+    "b_label": "bee eater",
+    "c": 2300,
+    "c_label": "microphone",
+    "ab_rms": 1.4619897297004065,
+    "bc_rms": 1.4465508876507023,
+    "ac_rms": 2.6069447625050235
+  },
+  "median_r": 0.6667166164056633,
+  "r_below_half": 104648,
+  "unique_winners": 1159,
+  "most_frequent": {
+    "index": 2688,
+    "name": "switch",
+    "latent_rms": 0.5285104847749291,
+    "nearest_count": 868491
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "space": "rae",
+  "images": 1000,
+  "unique": 1000,
+  "pairs": 499500,
+  "candidates": 498501000,
+  "feature_dims": 196608,
+  "reference_max_rms_delta": 3.8371836423189976e-05,
+  "first": {
+    "rank": 1,
+    "r": 0.6803057871055365,
+    "alpha": 0.5145829820545935,
+    "a": 6,
+    "a_label": "stingray",
+    "b": 123,
+    "b_label": "spiny lobster",
+    "c": 124,
+    "c_label": "crayfish",
+    "ab_rms": 1.2950927451749674,
+    "bc_rms": 1.2688629502993731,
+    "ac_rms": 1.518499092963887
+  },
+  "median_r": 0.7877382651949769,
+  "r_below_half": 0,
+  "unique_winners": 771,
+  "most_frequent": {
+    "index": 737,
+    "name": "pop bottle",
+    "latent_rms": 1.1036872500557782,
+    "nearest_count": 19921
+  }
+}

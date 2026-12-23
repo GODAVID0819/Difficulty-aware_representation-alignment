@@ -1,0 +1,10 @@
+{
+  "purpose":"RQ1 and frozen-weight RQ2 baseline",
+  "models":["vanilla","rae","repa"],
+  "classes":[283,207,219,284,805,950,409,779],
+  "scenes":["disk","photo"],
+  "shift_px":16, "radius_px":32, "tint":0.15,
+  "noise":[0.25,0.55,0.75], "seeds":[0,1], "null_label":1000,
+  "steps":250,"final_noise":0.04,"batch_limit":32,"tf32":true,
+  "gpus":1,"cpus_per_gpu":6,"ram_per_gpu_gb":48,"walltime":"01:00:00"
+}

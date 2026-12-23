@@ -1,0 +1,91 @@
+\subsection{Deep Supervision with Clean VAE Latents}
+\label{sec:alignment-targets}
+
+In \href{https://arxiv.org/html/2605.18324v2#S2.SS2}{RAEv2}, Singh et al.\
+find that REPA improves generation even when the same encoder supplies both
+the diffusion latents and the alignment targets. The denoiser sees a noisy
+latent $z_s$ and an intermediate head predicts the clean $z$. Can this form
+of \emph{deep supervision} also help VAE-based diffusion without a separate
+vision teacher?
+
+\paragraph{Constructing the input and target.}
+We encode each $256\times256$ ImageNet center crop with a frozen SD-VAE
+and normalize one posterior sample with the published per-channel
+statistics. This gives a clean latent $z$ of size $32\times32\times4$.
+We draw a noise level $s\sim\mathcal{U}[0,1]$ per image and independent
+noise $\epsilon\sim\mathcal{N}(0,I)$. The class-conditional SiT-XL/2
+receives $z_s=(1-s)z+s\epsilon$, with the same $s$ at all positions.
+
+For VAE supervision, we reuse the exact sample $z$ that produced $z_s$.
+We split it into a $16\times16$ grid of nonoverlapping $2\times2\times4$
+patches and flatten each patch into $z_i\in\mathbb{R}^{16}$. After the
+eighth of 28 transformer blocks, a trainable head $g_\phi$ maps each
+1,152-dimensional hidden token $h_i^{(8)}$ to a prediction of the clean
+target $u_i$ at the same position.
+
+\paragraph{Training objective.}
+The final head predicts the velocity $\epsilon-z$. At every update,
+we add the mean auxiliary loss over all 256 positions to the velocity MSE,
+\begin{equation}
+    \mathcal{L} =
+    \mathrm{MSE}(\hat{v}_\theta,\epsilon-z) +
+    \frac{\lambda}{256}\sum_{i=1}^{256}
+    \ell\big(g_\phi(h_i^{(8)}),u_i\big).
+    \label{eq:clean-vae-supervision}
+\end{equation}
+Each run uses one of the four targets in Figure~\ref{fig:deep-supervision}a.
+We stop gradients through $u_i$. The auxiliary loss updates $g_\phi$ and
+the first eight blocks. Sampling uses only the velocity head.
+
+\paragraph{Direct regression.}
+In our \href{https://arxiv.org/abs/2601.17830}{SRA~2} variant, the
+target is the clean patch itself, $u_i=z_i$. The head has four hidden
+layers of width 2,240 with SiLU activations and a 16-dimensional linear
+output. We use smooth $\ell_1$ loss with $\beta=0.05$, averaged over the
+16 coordinates, and set $\lambda=1$.
+
+\paragraph{Fixed projections and RGB control.}
+Three runs share the same trainable REPA head
+($1152\to2048\to2048\to768$, SiLU) and minimize negative cosine similarity
+($\lambda=0.5$). Two use fixed projections of $z_i$. The linear
+projection $u_i=Wz_i$ uses a random matrix with $W^\top W=I$ to preserve
+pairwise patch cosines. The nonlinear projection uses a frozen random
+MLP with two bias-free layers ($16\to1024\to768$) separated by a GELU.
+
+The RGB control uses a frozen random CNN on the same center crop,
+standardized with ImageNet channel statistics. Two $4\times4$ convolutions
+with stride~4 produce 32 and 64 channels, respectively. A
+$64\to128\to768$ MLP then produces one target per $16\times16$ RGB
+patch. We use GELU after each convolution and the first linear layer.
+
+\paragraph{Training and evaluation.}
+We train all four models from scratch for 100k updates with the same
+backbone initialization (seed~0) and image order. We use 256 images per
+update (128 on each of two GPUs), 10\% class dropout, BF16 mixed precision,
+and AdamW with a constant learning rate of $10^{-4}$ and zero weight decay.
+We clip the gradient norm at~1 and use EMA decay 0.9999.
+Figure~\ref{fig:deep-supervision}b compares these runs with two public
+checkpoints under a common evaluation protocol.
+
+\begin{figure}[!htbp]
+    \centering
+    \small
+    \setlength{\abovecaptionskip}{5pt}
+    \resizebox{\linewidth}{!}{\input{figures/deep_supervision}}%
+    \caption{\textbf{Deep supervision with clean VAE latents.}
+    (a) From left to right, the four runs train the block-8 head to predict
+    $\mathrm{CNN}(x_i)$, $Wz_i$, $\mathrm{MLP}(z_i)$ or $z_i$.
+    The outlines mark the same position in the RGB image, clean latent
+    and noisy input.
+    (b) We evaluate each 100k EMA checkpoint on 50,000 samples with
+    250 Euler--Maruyama steps (CFG scale~1, seed~0, 256 images per GPU)
+    against the ADM ImageNet-256 reference. $^\dagger$Vanilla comes from
+    G-REPA (FP16) and DINOv2-B REPA from the iREPA release (BF16).}
+    \label{fig:deep-supervision}
+\end{figure}
+
+All three VAE targets yield lower FID than Vanilla. Direct regression
+reaches 35.30, 6.49 points below Vanilla and 16.21 above DINO REPA.
+Its advantage over the projections could also reflect the change in
+head, loss or coefficient. With one training seed and different checkpoint
+sources, we cannot isolate the contribution of DINO pretraining.

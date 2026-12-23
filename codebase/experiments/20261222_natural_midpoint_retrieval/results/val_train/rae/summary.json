@@ -1,0 +1,32 @@
+{
+  "space": "rae",
+  "images": 3000,
+  "unique": 3000,
+  "pairs": 4498500,
+  "candidates": 13486503000,
+  "feature_dims": 196608,
+  "reference_max_rms_delta": 3.8371836423189976e-05,
+  "first": {
+    "rank": 1,
+    "r": 0.5870943713696487,
+    "alpha": 0.8041442337323372,
+    "a": 696,
+    "a_label": "paintbrush",
+    "b": 126,
+    "b_label": "isopod",
+    "c": 1253,
+    "c_label": "isopod",
+    "ab_rms": 1.417608878126202,
+    "bc_rms": 0.8059697443606038,
+    "ac_rms": 1.495268161132672
+  },
+  "median_r": 0.7675189846042134,
+  "r_below_half": 0,
+  "unique_winners": 2699,
+  "most_frequent": {
+    "index": 2174,
+    "name": "hammer",
+    "latent_rms": 1.0700235185435494,
+    "nearest_count": 1225242
+  }
+}

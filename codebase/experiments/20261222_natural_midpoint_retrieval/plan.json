@@ -1,0 +1,14 @@
+{
+    "reference": "20261222_interpolation_mechanisms",
+    "splits": ["val", "train"],
+    "spaces": ["vae", "rae", "raev2"],
+    "vae": "posterior_mean_from_cache",
+    "alpha": 0.5,
+    "steps": "direct_decode",
+    "gpus": 1,
+    "batch_limit": 32,
+    "cpus_per_gpu": 6,
+    "ram_per_gpu_gb": 48,
+    "walltime": "01:00:00",
+    "tf32": true
+}

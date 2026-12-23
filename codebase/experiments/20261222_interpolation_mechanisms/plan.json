@@ -1,0 +1,399 @@
+{
+  "reference": {
+    "denoisers": [
+      "vanilla",
+      "repa",
+      "rae",
+      "raev2",
+      "raev2_ig"
+    ],
+    "pairs": [
+      [
+        283,
+        207
+      ],
+      [
+        284,
+        225
+      ],
+      [
+        281,
+        219
+      ],
+      [
+        285,
+        243
+      ]
+    ],
+    "points": 9,
+    "fraction": 0.05,
+    "norm_control": false,
+    "noise": [
+      0.25,
+      0.55
+    ],
+    "seeds": [
+      0,
+      1
+    ],
+    "steps": 250,
+    "final_noise": 0.04,
+    "tf32": true,
+    "gpus": 1,
+    "batch_limit": 32
+  },
+  "cases": [
+    {
+      "classes": [
+        283,
+        207
+      ],
+      "group": "reference",
+      "pet_contrast": true,
+      "controls": true,
+      "masks": {
+        "eye": [
+          4,
+          7
+        ],
+        "nose": [
+          6,
+          8
+        ],
+        "ear": [
+          1,
+          5
+        ],
+        "fur": [
+          9,
+          7
+        ],
+        "background": [
+          4,
+          14
+        ],
+        "random": null
+      }
+    },
+    {
+      "classes": [
+        284,
+        225
+      ],
+      "group": "reference",
+      "pet_contrast": true,
+      "controls": true,
+      "masks": {
+        "eye": [
+          0,
+          6
+        ],
+        "nose": [
+          1,
+          4
+        ],
+        "fur": [
+          7,
+          7
+        ],
+        "background": [
+          12,
+          14
+        ],
+        "random": null
+      }
+    },
+    {
+      "classes": [
+        281,
+        219
+      ],
+      "group": "reference",
+      "pet_contrast": true,
+      "controls": true,
+      "masks": {
+        "eye": [
+          4,
+          7
+        ],
+        "nose": [
+          11,
+          5
+        ],
+        "fur": [
+          3,
+          2
+        ],
+        "random": null
+      }
+    },
+    {
+      "classes": [
+        285,
+        243
+      ],
+      "group": "reference",
+      "pet_contrast": true,
+      "controls": true,
+      "masks": {
+        "eye": [
+          0,
+          4
+        ],
+        "nose": [
+          1,
+          2
+        ],
+        "fur": [
+          8,
+          5
+        ],
+        "background": [
+          6,
+          13
+        ],
+        "random": null
+      }
+    },
+    {
+      "classes": [
+        283,
+        285
+      ],
+      "group": "A_close_aligned",
+      "pet_contrast": false,
+      "controls": false
+    },
+    {
+      "classes": [
+        155,
+        207
+      ],
+      "group": "A_close_aligned",
+      "pet_contrast": false,
+      "controls": false
+    },
+    {
+      "classes": [
+        281,
+        283
+      ],
+      "group": "B_close_offset",
+      "pet_contrast": false,
+      "controls": false
+    },
+    {
+      "classes": [
+        176,
+        207
+      ],
+      "group": "B_close_offset",
+      "pet_contrast": false,
+      "controls": false
+    },
+    {
+      "classes": [
+        283,
+        155
+      ],
+      "group": "C_cat_dog_aligned",
+      "pet_contrast": true,
+      "controls": false
+    },
+    {
+      "classes": [
+        284,
+        215
+      ],
+      "group": "C_cat_dog_aligned",
+      "pet_contrast": true,
+      "controls": false
+    },
+    {
+      "classes": [
+        281,
+        215
+      ],
+      "group": "D_cat_dog_offset",
+      "pet_contrast": true,
+      "controls": false
+    },
+    {
+      "classes": [
+        283,
+        176
+      ],
+      "group": "D_cat_dog_offset",
+      "pet_contrast": true,
+      "controls": false
+    },
+    {
+      "classes": [
+        805,
+        950
+      ],
+      "group": "E_far_round",
+      "pet_contrast": false,
+      "controls": false
+    },
+    {
+      "classes": [
+        409,
+        479
+      ],
+      "group": "E_far_round",
+      "pet_contrast": false,
+      "controls": false
+    },
+    {
+      "classes": [
+        283,
+        817
+      ],
+      "group": "F_far_offset",
+      "pet_contrast": false,
+      "controls": false
+    },
+    {
+      "classes": [
+        281,
+        779
+      ],
+      "group": "F_far_offset",
+      "pet_contrast": false,
+      "controls": false
+    },
+    {
+      "classes": [
+        283,
+        283
+      ],
+      "group": "shift",
+      "pet_contrast": false,
+      "controls": false,
+      "shift": 64
+    },
+    {
+      "classes": [
+        207,
+        207
+      ],
+      "group": "shift",
+      "pet_contrast": false,
+      "controls": false,
+      "shift": 64
+    },
+    {
+      "classes": [
+        805,
+        805
+      ],
+      "group": "shift",
+      "pet_contrast": false,
+      "controls": false,
+      "shift": 64
+    },
+    {
+      "classes": [
+        950,
+        950
+      ],
+      "group": "shift",
+      "pet_contrast": false,
+      "controls": false,
+      "shift": 64
+    }
+  ],
+  "grid": [
+    0.0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.625,
+    0.75,
+    0.875,
+    1.0
+  ],
+  "control_grid": [
+    0.0,
+    0.125,
+    0.25,
+    0.375,
+    0.5,
+    0.625,
+    0.75,
+    0.875,
+    1.0
+  ],
+  "controls": [
+    "radial",
+    "slerp",
+    "snr",
+    "label_a",
+    "label_b",
+    "patch",
+    "small"
+  ],
+  "noise": [
+    0.25,
+    0.55,
+    0.75
+  ],
+  "seeds": [
+    0,
+    1
+  ],
+  "denoisers": [
+    "vanilla",
+    "repa",
+    "rae",
+    "raev2",
+    "raev2_ig"
+  ],
+  "mask_grid": 16,
+  "mask_side": 2,
+  "mask_seed": 0,
+  "patch_fraction": 0.5,
+  "snr_reference_rms": 1.0,
+  "layers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "far_distance": 6,
+  "cpus_per_gpu": 6,
+  "ram_per_gpu_gb": 48,
+  "walltime": "01:00:00",
+  "steps": 250,
+  "tf32": true,
+  "final_noise": 0.04,
+  "fraction": 0.05,
+  "gpus": 1,
+  "batch_limit": 32
+}
