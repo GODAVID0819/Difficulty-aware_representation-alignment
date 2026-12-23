@@ -1,7 +1,7 @@
 {
   "job": 27083726,
   "code": "9c27d09dd03c8f8c76e1f9cee330cff6f783991dda01779b685108b01c7bde1d",
-  "source": "/scratch/hm2991/repa-depth/results/repa-depth-26997680",
+  "source": "/scratch/$USER/repa-depth/results/repa-depth-26997680",
   "seed": 2025,
   "indices_sha256": "74b2a8d52968497767b271635dd4f071567bd85b4d701a19bd56f9ab9061f713",
   "fid": {

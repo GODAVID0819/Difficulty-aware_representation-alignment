@@ -1,23 +1,17 @@
-# 对齐系数与实际梯度强度
+# Alignment coefficients and gradient strength
 
-Torch 作业 26820305，沿用[翻转实验](../spatial-flip/README.md)的 20k PFT-B 训练和评估设置。使用同一 seed 2025。三个共同基线的 FID、逐图读出和样图均与之前一致，只计为一次训练种子。
+Job 26820305 repeats the [20k block-4 protocol](../spatial-flip/README.md) and changes two fixed coefficients. The shared controls repeat the same trajectory. At logging steps, the first microbatch yields the norm of the weighted alignment gradient divided by that of the velocity MSE gradient at the block-4 output.
 
-| 教师与系数 | EMA FID-10K ↓ | 15k–20k 梯度比例 | 第 8 层 MSE ↓ | 第 12 层 MSE ↓ |
+| Teacher and coefficient | EMA FID-10K | Relative gradient, 15k to 20k | Block 8 MSE | Block 12 MSE |
 |---|---:|---:|---:|---:|
-| [Vanilla](../spatial-flip/vanilla.png) | 238.75 | — | 0.22835 | 0.22393 |
-| [DINO 0.50](../spatial-flip/dino.png) | 237.83 | 7.24% | 0.22903 | 0.22144 |
-| [DINO 1.31](dino_131.png) | 233.36 | 13.42% | 0.23484 | 0.22042 |
-| [MLP 0.50](../spatial-flip/mlp.png) | 248.55 | 18.96% | 0.22780 | 0.22459 |
-| [MLP 0.19](mlp_019.png) | 246.12 | 8.58% | 0.22720 | 0.22436 |
+| Vanilla | 238.75 | n/a | 0.22835 | 0.22393 |
+| DINO 0.50 | 237.83 | 7.24% | 0.22903 | 0.22144 |
+| DINO 1.31 | 233.36 | 13.42% | 0.23484 | 0.22042 |
+| MLP 0.50 | 248.55 | 18.96% | 0.22780 | 0.22459 |
+| MLP 0.19 | 246.12 | 8.58% | 0.22720 | 0.22436 |
 
-两个预设 FID 差值分别为 DINO 1.31 减 0.50 得到 −4.47，MLP 0.19 减 0.50 得到 −2.42。表中读出使用 t=0.5 的带噪输入与隐藏特征。提高 DINO 系数后，三个噪声水平的第 8 层误差都升高，第 12 层都降低。当前结果限于单种子早期训练。
+The stronger DINO and weaker MLP improve FID by 4.47 and 2.42 points within teacher. These changes move the gradient ratios closer without matching them exactly. The readouts use the noisy input and hidden state at clean time 0.5.
 
-![FID 与梯度比例变化](summary.png)
+![Gradient calibration](summary.png)
 
-## 匹配检查
-
-每个记录点取首个微批，在第 4 层输出处计算加权对齐梯度范数除以速度 MSE 梯度范数。系数根据上轮后期比值估算，训练时固定。最后 5000 步，弱 MLP 与标准 DINO 的相对比例为 1.18，强 DINO 与标准 MLP 为 0.71。两对都未完全匹配，结论限于固定系数干预。图中省略前 1000 步，早期去噪梯度接近零会放大比值，完整分段见 ratios.csv。
-
-[设置](plan.json) · [索引](indices.json) · [FID](fid.json) · [梯度比例](ratios.csv) · [训练记录](training.csv) · [读出](probe.csv) · [运行说明](../../../hpc/torch/followup/README.md)
-
-在仓库根目录执行 `bash hpc/torch/followup/submit.sh grad`。逐图数据见 images-*.csv.gz。建议先用独立训练种子复核，再固定系数比较实际对齐层。
+[Plan](plan.json) · [Gradient ratios](ratios.csv) · [Readouts](probe.csv) · [FID](fid.json) · [Workflow](../../../hpc/torch/followup/README.md)

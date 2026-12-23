@@ -1,27 +1,17 @@
-# 六层读出与遮挡恢复
+# Six-layer probes and masked recovery
 
-Torch 作业 26820304，冻结[翻转实验](../spatial-flip/README.md)五组 20k EMA。第 2、4、6、8、10、12 层分别测试 t=0.25、0.5、0.75。所有输入使用空类别标签 1000，避免将类别直接提供给分类探针。读出器只接收隐藏特征。其他实验的联合读出使用真实类别和带噪输入，绝对值应分开比较。
+Job 26820304 freezes the five 20k EMA models from the [reflection study](../spatial-flip/README.md). Read blocks 2 through 12 in steps of two at clean times 0.25, 0.5 and 0.75. Null class labels and hidden-only probes prevent label leakage. These differ from joint readouts that also use the noisy input.
 
-## 预设比较
-
-在 t=0.5、第 4 层，DINO 相对随机 MLP 的遮挡恢复 MSE 高 0.02926，配对 95% 区间 [0.02801, 0.03050]。Top-1 高 0.80 个百分点，区间 [−0.18, 1.78]，分类差异仍不确定。
-
-| 第 4 层 | 干净 MSE ↓ | 遮挡 MSE ↓ | Top-1 ↑ | DINO 余弦 ↑ |
+| Block 4 at clean time 0.5 | Clean MSE | Masked MSE | Top-1 | DINO cosine |
 |---|---:|---:|---:|---:|
 | Vanilla | 0.24218 | 0.38106 | 4.85% | 0.3500 |
 | DINO | 0.24973 | 0.39605 | 7.25% | 0.3770 |
-| DINO 翻转 | 0.25336 | 0.40695 | 6.40% | 0.3669 |
+| Reflected DINO | 0.25336 | 0.40695 | 6.40% | 0.3669 |
 | MLP | 0.23240 | 0.36679 | 6.45% | 0.3629 |
-| MLP 翻转 | 0.23777 | 0.37719 | 5.65% | 0.3567 |
+| Reflected MLP | 0.23777 | 0.37719 | 5.65% | 0.3567 |
 
-![DINO 与 MLP 在六层的差异](summary.png)
+DINO minus MLP has masked MSE +0.02926 with paired 95% interval [0.02801, 0.03050]. The top-1 gap is +0.80 percentage points [-0.18, 1.78]. The masked MSE differences at block 12 are -0.00169, -0.00474 and -0.00598 in order of increasing clean time. Only the readout depth changes. Training always aligned block 4.
 
-## 探索性发现
+![Paired contrasts](summary.png)
 
-遮挡 MSE 的 DINO 减 MLP 差值，在三个 t 上均从第 4 层的正值转为第 12 层的负值。第 12 层分别为 −0.00169、−0.00474、−0.00598。这里改变的是读取特征的层，实际训练对齐层始终为第 4 层。尚未检验改变监督层对 FID 的因果影响。
-
-每图 64 个目标位置用纯噪声替换，另外 192 个位置保留指定信噪比。donor_mse 只交换同批图片可见区域的干净成分，context_gain 等于换图误差减同图误差。纹理相关性和 VAE 感受野也可能影响该指标。标准化 ridge 使用 4000 张图拟合，分类额外使用 16000 张。测试共 2000 张，与拟合和 FID 图片互斥。区间按每批 16 张聚类，未校正多重比较。
-
-[设置](plan.json) · [索引](indices.json) · [90 组均值](information.csv) · [配对差与区间](paired.csv) · [运行说明](../../../hpc/torch/followup/README.md)
-
-从已完成的 info 输出归档，逐图数据见 images-*.csv.gz。设置 FLIP_SOURCE 指向含 training.pt、indices.json 和 plan.json 的原始翻转任务目录，执行 `bash hpc/torch/followup/submit.sh info`。
+[Plan](plan.json) · [Readouts](information.csv) · [Paired contrasts](paired.csv) · [Workflow](../../../hpc/torch/followup/README.md)

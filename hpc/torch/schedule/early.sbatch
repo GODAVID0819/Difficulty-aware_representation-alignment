@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=repa_early
-#SBATCH --account=torch_pr_111_tandon_advanced
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=12

@@ -8,7 +8,7 @@ case "$mode" in
   noise|early) tasks=("$mode") ;;
   *) echo 'Usage: bash hpc/torch/schedule/submit.sh [both|noise|early] [--smoke] [--run-id ID]' >&2; exit 2 ;;
 esac
-export DEPTH_SOURCE=${DEPTH_SOURCE:-/scratch/hm2991/repa-depth/results/repa-depth-26997680}
+export DEPTH_SOURCE=${DEPTH_SOURCE:-/scratch/$USER/repa-depth/results/repa-depth-26997680}
 args=("$@")
 options=()
 tag=

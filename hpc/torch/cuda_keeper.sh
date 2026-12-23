@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Source from a Torch GPU job after paths.sh.
 
-CUDA_KEEPER_PYTHON=${CUDA_KEEPER_PYTHON:-/scratch/hm2991/conda/envs/qwen38-vllm/bin/python}
-CUDA_KEEPER_SCRIPT=${CUDA_KEEPER_SCRIPT:-/scratch/hm2991/Long-video-understanding-clip/hpc/shared/cuda_keeper.py}
+CUDA_KEEPER_PYTHON=${CUDA_KEEPER_PYTHON:-/scratch/$USER/conda/envs/keeper/bin/python}
+CUDA_KEEPER_SCRIPT=${CUDA_KEEPER_SCRIPT:-/scratch/$USER/shared/cuda_keeper.py}
 CUDA_KEEPER_THRESHOLD=${CUDA_KEEPER_THRESHOLD:-75}
 CUDA_KEEPER_RESERVE=${CUDA_KEEPER_RESERVE:-8.0}
 CUDA_KEEPER_LOG=${CUDA_KEEPER_LOG:-${PFT_PROJECT_ROOT}/hpc/logs/cuda_keeper_${SLURM_JOB_ID:-manual}.log}

@@ -1,15 +1,15 @@
 {
   "checkpoints": {
     "20000": {
-      "path": "/scratch/hm2991/torch-imagenet-alignment-669ccde/patch-forcing/logs/nyu-torch/imnet-pft-b-repa/alignment-25881870-train-imnet-pft-b-repa/2026-12-07/25881870/checkpoints/step020000.ckpt",
+      "path": "/scratch/$USER/torch-imagenet-alignment-669ccde/patch-forcing/logs/nyu-torch/imnet-pft-b-repa/alignment-25881870-train-imnet-pft-b-repa/2026-12-07/25881870/checkpoints/step020000.ckpt",
       "bytes": 2981154638
     },
     "60000": {
-      "path": "/scratch/hm2991/torch-imagenet-alignment-669ccde/patch-forcing/logs/nyu-torch/imnet-pft-b-repa/alignment-25881870-train-imnet-pft-b-repa/2026-12-07/25881870/checkpoints/step060000.ckpt",
+      "path": "/scratch/$USER/torch-imagenet-alignment-669ccde/patch-forcing/logs/nyu-torch/imnet-pft-b-repa/alignment-25881870-train-imnet-pft-b-repa/2026-12-07/25881870/checkpoints/step060000.ckpt",
       "bytes": 2981154638
     },
     "100000": {
-      "path": "/scratch/hm2991/torch-imagenet-alignment-669ccde/results/torch/alignment-25881870-train-imnet-pft-b-repa/imnet-pft-b-repa/checkpoints/step100000.ckpt",
+      "path": "/scratch/$USER/torch-imagenet-alignment-669ccde/results/torch/alignment-25881870-train-imnet-pft-b-repa/imnet-pft-b-repa/checkpoints/step100000.ckpt",
       "bytes": 2981154638
     }
   },

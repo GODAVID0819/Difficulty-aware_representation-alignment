@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Shared Torch paths. Source this from setup and run scripts; it creates nothing.
 
-PFT_SCRATCH_ROOT=/scratch/hm2991
+PFT_SCRATCH_ROOT=/scratch/$(id -un)
 PFT_PROJECT_ROOT=${PFT_PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)}
 PFT_ENV_DIR=${PFT_ENV_DIR:-$PFT_SCRATCH_ROOT/conda/envs/cv-repa}
 PFT_CONDA_SH=${PFT_CONDA_SH:-/share/apps/anaconda3/2025.06/etc/profile.d/conda.sh}

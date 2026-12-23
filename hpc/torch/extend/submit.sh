@@ -9,7 +9,7 @@ case "$mode" in
   targets|long) tasks=("$mode") ;;
   *) echo 'Usage: bash hpc/torch/extend/submit.sh [both|targets|long] [--smoke] [--fresh] [--run-id ID]' >&2; exit 2 ;;
 esac
-export DEPTH_SOURCE=${DEPTH_SOURCE:-/scratch/hm2991/repa-depth/results/repa-depth-26997680}
+export DEPTH_SOURCE=${DEPTH_SOURCE:-/scratch/$USER/repa-depth/results/repa-depth-26997680}
 options=()
 need=1
 id=

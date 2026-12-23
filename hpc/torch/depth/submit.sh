@@ -10,7 +10,7 @@ case "$mode" in
 esac
 if (( $# )); then shift; fi
 if [[ $mode != depth ]]; then
-  source_dir=${GRAD_SOURCE:-/scratch/hm2991/repa-next/results/followup-grad-26820305}
+  source_dir=${GRAD_SOURCE:-/scratch/$USER/repa-next/results/followup-grad-26820305}
   for file in plan.json indices.json training.pt; do
     [[ -s "$source_dir/$file" && -r "$source_dir/$file" ]] || {
       echo "Missing $source_dir/$file. Set GRAD_SOURCE or submit depth alone." >&2

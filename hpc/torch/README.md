@@ -1,18 +1,19 @@
 # NYU Torch setup for the first comparison
 
-For the full ImageNet Hard25%, Random25% and Uniform training array on Torch account
-`torch_pr_111_tandon_advanced`, see [the 100k alignment protocol](ALIGNMENT.md).
+Set `export SBATCH_ACCOUNT=your_slurm_account` in your login shell before submission if your cluster requires an allocation. Slurm also accepts `sbatch --account=your_slurm_account` for individual jobs.
+
+For the full ImageNet Hard25%, Random25% and Uniform training array on Torch, see [the 100k alignment protocol](ALIGNMENT.md).
 
 These files prepare one-GPU smoke and training runs for `imnet-pft-b` and
 `imnet-pft-b-repa`. They do not submit a job. The resource requests in
 `setup.sbatch` and `smoke.sbatch` are starting points based on an H200 job;
 pass the project's actual Slurm account with `sbatch --account=...`.
 All project files, caches, environments, checkpoints, and logs should be under
-`/scratch/hm2991`. The public ImageNet path may be read from its shared location.
+`/scratch/$USER`. The public ImageNet path may be read from its shared location.
 
 ## 1. Confirm cluster inputs
 
-The `hm2991` account has the `g-imagenet-users` group. In a fresh Torch login,
+Check that your account belongs to `g-imagenet-users`. In a fresh Torch login,
 the train and validation SquashFS overlays mount at `/imagenet/train` and
 `/imagenet/val` inside Singularity. Each split has synset folders containing
 JPEG files. The runner mounts both overlays read-only and uses a class-folder
@@ -29,14 +30,14 @@ submitting jobs.
 The Torch runner defaults to the frozen
 [`stabilityai/sd-vae-ft-ema`](https://huggingface.co/stabilityai/sd-vae-ft-ema)
 VAE used by the upstream sampling scripts. It downloads this model to the
-Hugging Face cache under `/scratch/hm2991/.cache/huggingface` on first use.
+Hugging Face cache under `/scratch/$USER/.cache/huggingface` on first use.
 The REPA run also downloads `facebook/dinov2-base` there. To use the original
 upstream autoencoder checkpoint instead, set `VAE_SOURCE=ckpt` and place a
-compatible `SD_AE_CKPT` under `/scratch/hm2991`.
+compatible `SD_AE_CKPT` under `/scratch/$USER`.
 
 ## 2. Install the environment
 
-Upload this repository to a directory under `/scratch/hm2991`, using Torch's
+Upload this repository to a directory under `/scratch/$USER`, using Torch's
 data transfer node for SCP. From the uploaded repository root, run the read-only
 path audit first. It reports the Conda, keeper, environment, cache, and ImageNet
 status without creating files or requiring a GPU. The two sbatch files use the
@@ -47,17 +48,16 @@ paths from the example job differ, export `CUDA_KEEPER_PYTHON` and
 and `pynvml`. The defaults are:
 
 ```bash
-test -x /scratch/hm2991/conda/envs/qwen38-vllm/bin/python
-test -f /scratch/hm2991/Long-video-understanding-clip/hpc/shared/cuda_keeper.py
-cd /scratch/hm2991/Difficulty-aware_reprsentation-alignment
+test -x /scratch/$USER/conda/envs/keeper/bin/python
+test -f /scratch/$USER/shared/cuda_keeper.py
+cd /scratch/$USER/Difficulty-aware_reprsentation-alignment
 bash hpc/torch/inspect_paths.sh
 mkdir -p hpc/logs
-export PFT_SLURM_ACCOUNT=torch_pr_111_tandon_advanced
-sbatch --account="$PFT_SLURM_ACCOUNT" hpc/torch/setup.sbatch
+sbatch --account="$SBATCH_ACCOUNT" hpc/torch/setup.sbatch
 ```
 
 The setup job starts the CUDA keeper, creates a Python 3.12 Conda environment
-at `/scratch/hm2991/conda/envs/cv-repa` by default, installs the upstream
+at `/scratch/$USER/conda/envs/cv-repa` by default, installs the upstream
 requirements, keeps Conda packages, pip, Hugging Face, PyTorch, Triton,
 extensions, CUDA compilation caches, and temporary files on scratch, records a
 package freeze, runs an import check, and prefetches the
@@ -66,7 +66,7 @@ public DINOv2, VAE, and FID feature-extractor weights. Set
 load models offline from that cache. The
 keeper is stopped when the job exits. The setup job does not download ImageNet.
 After setup completes, rerun `bash hpc/torch/inspect_paths.sh` and check imports
-with `"/scratch/hm2991/conda/envs/cv-repa/bin/python" hpc/torch/check_setup.py --cpu-only`.
+with `"/scratch/$USER/conda/envs/cv-repa/bin/python" hpc/torch/check_setup.py --cpu-only`.
 
 ## 3. Smoke-test without ImageNet
 
@@ -76,9 +76,9 @@ and logging paths, but its losses and FID have no scientific meaning. No
 ImageNet environment variables are needed:
 
 ```bash
-cd /scratch/hm2991/Difficulty-aware_reprsentation-alignment
+cd /scratch/$USER/Difficulty-aware_reprsentation-alignment
 mkdir -p hpc/logs
-sbatch --account="$PFT_SLURM_ACCOUNT" hpc/torch/smoke.sbatch
+sbatch --account="$SBATCH_ACCOUNT" hpc/torch/smoke.sbatch
 ```
 
 One allocation runs the baseline and REPA sequentially. Each uses two training
@@ -94,16 +94,16 @@ After the synthetic smoke job passes, run the same paired smoke job on the
 ImageNet overlays in one allocation:
 
 ```bash
-cd /scratch/hm2991/Difficulty-aware_reprsentation-alignment
+cd /scratch/$USER/Difficulty-aware_reprsentation-alignment
 mkdir -p hpc/logs
-sbatch --account=torch_pr_111_tandon_advanced --export=ALL,DATA_SOURCE=imagenet hpc/torch/smoke.sbatch
+sbatch --account="$SBATCH_ACCOUNT" --export=ALL,DATA_SOURCE=imagenet hpc/torch/smoke.sbatch
 ```
 
 The runner checks access to both overlays, starts the CUDA keeper, launches
 Singularity with GPU passthrough and the scratch bind, checks CUDA and the
 1000 train/validation synset folders, and runs two steps each of the baseline
 and REPA. `SMOKE_SUITE_OK` means both passed. The data stays on the shared
-read-only filesystem; writes remain under `/scratch/hm2991`.
+read-only filesystem; writes remain under `/scratch/$USER`.
 
 ## 5. Measure the full training settings
 
@@ -111,9 +111,9 @@ After the two-step ImageNet smoke passes, submit one paired full-settings smoke
 job from a fresh SSH session whose `id -nG` includes `g-imagenet-users`:
 
 ```bash
-cd /scratch/hm2991/Difficulty-aware_reprsentation-alignment
+cd /scratch/$USER/Difficulty-aware_reprsentation-alignment
 mkdir -p hpc/logs
-sbatch --account=torch_pr_111_tandon_advanced hpc/torch/full_settings_smoke.sbatch
+sbatch --account="$SBATCH_ACCOUNT" hpc/torch/full_settings_smoke.sbatch
 ```
 
 This job runs both experiments sequentially on one H200 with the intended
@@ -131,7 +131,7 @@ The 12-hour sbatch limit is a safety ceiling, not a predicted runtime.
 For full training, use `RUN_MODE=train`, `DATA_SOURCE=imagenet`, and set
 `BATCH_SIZE` explicitly per GPU in a separate sbatch. Keep effective
 batch size, data, and training steps the same between the two experiments.
-`RESUME_CKPT` can point to a checkpoint under `/scratch/hm2991` for a later
+`RESUME_CKPT` can point to a checkpoint under `/scratch/$USER` for a later
 training allocation.
 
 The run job starts the same CUDA keeper, performs a read-only dependency, GPU,

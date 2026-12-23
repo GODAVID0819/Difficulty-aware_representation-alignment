@@ -21,7 +21,7 @@ HORIZONS = (1, 8)
 ARMS = ("uniform", "hard", "random", "easy")
 BINS = ("all", "0-0.25", "0.25-0.5", "0.5-0.75", "0.75-1")
 ARRAY = 25881870
-DEFAULT_ROOT = "/scratch/hm2991/torch-imagenet-alignment-669ccde/results/torch"
+DEFAULT_ROOT = Path("/scratch") / os.environ.get("USER", Path.home().name) / "torch-imagenet-alignment-669ccde/results/torch"
 
 
 def reference(root, step):

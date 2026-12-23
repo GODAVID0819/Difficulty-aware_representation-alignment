@@ -51,7 +51,7 @@ ddp_kwargs:
   gradient_as_bucket_view: true
   bucket_cap_mb: 100
   broadcast_buffers: true
-user: hm2991
+user: ${oc.env:USER}
 model:
   target: patch_flow.models.pf_transformer_repa.REPAPatchForcingDiT
   params:

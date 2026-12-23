@@ -4,8 +4,8 @@ set -euo pipefail
 task=$1
 shift
 export PFT_PROJECT_ROOT="$PWD"
-export PFT_ENV_DIR="${PFT_ENV_DIR:-/scratch/hm2991/conda/envs/cv-repa-alignment}"
-export GRAD_SOURCE="${GRAD_SOURCE:-/scratch/hm2991/repa-next/results/followup-grad-26820305}"
+export PFT_ENV_DIR="${PFT_ENV_DIR:-/scratch/$USER/conda/envs/cv-repa-alignment}"
+export GRAD_SOURCE="${GRAD_SOURCE:-/scratch/$USER/repa-next/results/followup-grad-26820305}"
 source hpc/torch/paths.sh
 pft_set_cache_env
 pft_make_cache_dirs

@@ -1,0 +1,20 @@
+{
+  "step": 20000,
+  "seed": 1002025,
+  "smoke": false,
+  "samples": 10000,
+  "fid": {
+    "hard4": 236.7910614013672,
+    "dual_low": 235.66720581054688,
+    "dual_uniform": 235.60214233398438,
+    "uniform4": 236.47640991210938,
+    "low_fast30": 234.29183959960938,
+    "fast30": 234.53057861328125
+  },
+  "delta": {
+    "dual_low_minus_hard4": -1.1238555908203125,
+    "dual_low_minus_dual_uniform": 0.0650634765625,
+    "dual_low_minus_uniform4": -0.8092041015625,
+    "low_fast30_minus_fast30": -0.238739013671875
+  }
+}

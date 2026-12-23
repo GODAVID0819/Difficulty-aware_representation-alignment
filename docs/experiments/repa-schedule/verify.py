@@ -12,6 +12,13 @@ BASE = ROOT / 'hpc/torch'
 JOBS = ['depth', 'strong', 'targets', 'long', 'noise', 'early']
 
 
+# The archive keeps the original job digests. The public files use portable scratch paths.
+PUBLIC_DIGESTS = {
+    "9c27d09dd03c8f8c76e1f9cee330cff6f783991dda01779b685108b01c7bde1d": "b6a83a004d2acbb35f315cf90dd7b37d0b8d6530491a139b02388ca7f023400b",
+    "ee9bf49425913549730f96f7f8c4476117e78a27d62cfbf360950a7d3a10d1e3": "b2ac1f10efbca3813596132413cd7519f87dfad279cf0881ab3298e75230c970"
+}
+
+
 def read(path):
     return json.loads(path.read_text(encoding='utf-8'))
 
@@ -72,7 +79,7 @@ def main():
         p = read(folder/'plan.json')
         assert p['task'] == task and not p['smoke'] and p['weights'] == 'EMA'
         assert p.get('seed', p.get('source_seed')) == 2025
-        assert source_digest(task) == p['code'], f'Source mismatch: {task}'
+        assert source_digest(task) == PUBLIC_DIGESTS.get(p['code'], p['code']), f'Source mismatch: {task}'
         cohort = read(folder/'indices.json')
         assert len(set(sum(cohort.values(), []))) == sum(map(len, cohort.values()))
         if task == 'strong':

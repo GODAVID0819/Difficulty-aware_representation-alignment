@@ -1,5 +1,7 @@
 # NYU Burst course training
 
+Set `export SBATCH_ACCOUNT=your_slurm_account` in your login shell before submission if your cluster requires an allocation. Slurm also accepts `sbatch --account=your_slurm_account` for individual jobs.
+
 Current reproduction protocol: [FOURWAY.md](FOURWAY.md). Completed results are
 summarized in the [project README](../../README.md). Dated job states below are
 historical observations, not a live queue report. Full local status records under
@@ -17,7 +19,7 @@ including as an SSH jump host, for this project workflow.
 
 | Portal parameter | Value |
 | --- | --- |
-| Slurm Account | `csci_ga_2271-2026fa` |
+| Slurm Account | `$SBATCH_ACCOUNT` |
 | Slurm Partition | `c12m85-a100-1` |
 | Number of GPUs | `1` |
 | Number of hours | Set for the experiment; see its Slurm script |
@@ -31,7 +33,7 @@ silently switch to Torch or treat allocation success as a completed training run
 
 Submitted on 2026-12-05 at 15:09 America/New_York as **array 58714**, tasks
 `58714_0` through `58714_4`, from
-`/scratch/dc6022/cv-repa-ablation-58704`. Portal submission session 58704
+`/scratch/$USER/cv-repa-ablation-58704`. Portal submission session 58704
 completed and released its GPU. Five training tasks were verified **Queued**;
 GPU smoke, FP32 re-evaluation and training results are pending at submission.
 Uploaded source SHA-256:
@@ -127,9 +129,9 @@ For the prepared `results/burst-source/source.tar.gz` source package, extract it
 into a separate scratch checkout so earlier runs remain intact:
 
 ```bash
-mkdir -p /scratch/dc6022/cv-repa-comparison
-tar -xzf /scratch/dc6022/source.tar.gz -C /scratch/dc6022/cv-repa-comparison
-cd /scratch/dc6022/cv-repa-comparison
+mkdir -p /scratch/$USER/cv-repa-comparison
+tar -xzf /scratch/$USER/source.tar.gz -C /scratch/$USER/cv-repa-comparison
+cd /scratch/$USER/cv-repa-comparison
 ```
 
 The package contains source files at its root (no extra directory level).
@@ -144,11 +146,11 @@ When preparing another run, transfer the updated source, including the modified
 `patch_flow/imagenet_overlay.py`, `patch_flow/validation_subset.py` and `train.py`,
 as well as `hpc/burst/`; copying only the runner is insufficient.
 
-Use your existing environment at `/scratch/dc6022/envs/cv-repa`. From the
+Use your existing environment at `/scratch/$USER/envs/cv-repa`. From the
 updated checkout in a working Burst JupyterLab terminal:
 
 ```bash
-cd /scratch/dc6022/cv-repa-burst-55101/project
+cd /scratch/$USER/cv-repa-burst-55101/project
 bash hpc/burst/run_comparison.sh
 ```
 
@@ -174,7 +176,7 @@ mkdir -p hpc/logs
 sbatch hpc/burst/comparison.sbatch
 ```
 
-The batch file requests `csci_ga_2271-2026fa`, `c12m85-a100-1`, one GPU and
+Set `SBATCH_ACCOUNT` before submission. The batch file requests `c12m85-a100-1`, one GPU and
 up to two hours. Do not submit it on Torch. The two-hour limit is a ceiling;
 validation over all classes and checkpoint I/O are included in the job.
 
@@ -278,7 +280,7 @@ Downloaded, inspectable artifacts:
 
 - Local: `results/burst/pilot-57800-5000/report.html`, original TensorBoard events,
   complete `run.log`, configs, validation manifests, metrics and current/EMA PNGs.
-- Remote: `/scratch/dc6022/cv-repa-pilot-57800/results/burst/pilot-57800-5000/`.
+- Remote: `/scratch/$USER/cv-repa-pilot-57800/results/burst/pilot-57800-5000/`.
   The 5.50 GB `checkpoints.tar` remains on Burst; the 42.94 MB lightweight archive
   was downloaded. Intermediate checkpoints remain in the training log directory.
 - Submission provenance: `results/burst-submission-57800.json`.
@@ -338,7 +340,7 @@ difficulty/error correlation before interpreting hard/easy/random patch selectio
 The single short run's timing is also affected by cold imports and warm caches;
 do not interpret its baseline/REPA speed difference as a performance result.
 
-Remote project: `/scratch/dc6022/cv-repa-comparison-57217`.
+Remote project: `/scratch/$USER/cv-repa-comparison-57217`.
 Results: `results/burst/burst-57217-100/` within that project. The 12.86 MB
 `results.tar.gz` was downloaded and extracted locally under the same relative
 results path; it contains the offline `report.html`, CSVs, PNGs, raw logs,
@@ -359,7 +361,7 @@ the runner after normal HTTP shutdown of the Jupyter service. The hook checked
 job ID 57217 and the uploaded source checksum and created a fresh scratch
 checkout. No account-wide shell or Jupyter configuration was modified, and no
 Torch host was used. The launch log is
-`/scratch/dc6022/comparison-57217-launch.log`, ending with
+`/scratch/$USER/comparison-57217-launch.log`, ending with
 `BURST_COMPARISON_PASSED` and `BURST_COMPARISON_EXIT=0` at 21:21:15 UTC.
 
 For portal downloads, select a file's row checkbox and use the top **Download**
@@ -368,12 +370,12 @@ button. The per-file dropdown's Download link failed in this session.
 ## Environment and earlier smoke checks
 
 Use the Burst portal's **Interactive Apps → Jupyter Notebook** with account
-`csci_ga_2271-2026fa`, partition `c12m85-a100-1`, one GPU and two hours for the comparison.
+`$SBATCH_ACCOUNT`, partition `c12m85-a100-1`, one GPU and two hours for the comparison.
 Clear any leftover `--time=00:05:00` optional Slurm override. This is separate
 from the Torch H200 workflow. Wait for a running session and open its JupyterLab
 terminal. `CONFIGURING` does not establish that a GPU or Python environment works.
 
-Keep the checkout under `/scratch/dc6022`. The lightweight source archive
+Keep the checkout under `/scratch/$USER`. The lightweight source archive
 `cv-repa-burst-source.tar.gz` includes the current commit and new Burst scripts,
 without upstream website media. The synthetic smoke checks and the later
 real-ImageNet comparison were actually run on Burst as recorded here.
@@ -384,7 +386,7 @@ In the allocated JupyterLab terminal:
 id
 nvidia-smi
 command -v python3.12
-cd /scratch/dc6022/Difficulty-aware_representation-alignment
+cd /scratch/$USER/Difficulty-aware_representation-alignment
 bash hpc/burst/setup_env.sh
 bash hpc/burst/run_pair.sh
 ```
@@ -405,7 +407,7 @@ are exercised. Logs go to `hpc/logs/burst_<job>_*.log` and TensorBoard events to
 not research results.
 
 On job 55101, an A100-SXM4-40GB was visible on node b-19-33. The current commit
-`04b51ce` was cloned to `/scratch/dc6022/cv-repa-burst-55101/project`.
+`04b51ce` was cloned to `/scratch/$USER/cv-repa-burst-55101/project`.
 Read-only ImageNet overlays under `/share/apps/datasets/imagenet` mounted
 successfully using `/share/apps/images/ubuntu-22.04.sif`, exposing 1000 class
 folders in each split. This verifies data access, not model training.
@@ -415,7 +417,7 @@ PyTorch CUDA 12.8 and an A100-SXM4-40GB. All 10 repository unit tests passed.
 Both two-update synthetic runs completed training, three validation batches
 and sampling, ending in `BURST_SMOKE_SUITE_OK`. Peak allocated/reserved memory
 was 3.50/4.40 GiB for the baseline and 3.99/4.85 GiB for uniform REPA. The remote
-log is `/scratch/dc6022/cv-repa-burst-55101/synthetic-smoke-55384.log`.
+log is `/scratch/$USER/cv-repa-burst-55101/synthetic-smoke-55384.log`.
 These results establish functional GPU execution, not image quality.
 
 The next session, 55553 on b-19-94, started Jupyter but its terminal WebSocket

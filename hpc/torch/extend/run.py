@@ -141,7 +141,7 @@ def run(args,out):
     fid = balanced_validation_indices(labels,10,2025)
     fit,test = split_indices(labels,set(fid),args.smoke)
     ids = dict(fit=fit,test=test,fid=fid[:64] if args.smoke else fid)
-    source = Path(os.environ.get('DEPTH_SOURCE','/scratch/hm2991/repa-depth/results/repa-depth-26997680'))
+    source = Path(os.environ.get('DEPTH_SOURCE', Path('/scratch') / os.environ.get('USER', Path.home().name) / 'repa-depth/results/repa-depth-26997680'))
     fork = long and not args.smoke and not args.fresh
     digest = hashlib.sha256()
     for file in sorted([Path(__file__), *BASE.glob('*.py'), BASE/'reference.yaml',

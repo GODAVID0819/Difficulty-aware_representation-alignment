@@ -10,7 +10,7 @@ case "$mode" in
 esac
 if (( $# )); then shift; fi
 if [[ $mode != grad ]]; then
-  source_dir=${FLIP_SOURCE:-/scratch/hm2991/repa-torch/results/mechanism-flip-26782987}
+  source_dir=${FLIP_SOURCE:-/scratch/$USER/repa-torch/results/mechanism-flip-26782987}
   for file in plan.json indices.json training.pt; do
     [[ -s "$source_dir/$file" && -r "$source_dir/$file" ]] || {
       echo "Missing $source_dir/$file. Set FLIP_SOURCE or submit grad alone." >&2

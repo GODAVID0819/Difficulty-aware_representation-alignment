@@ -4,8 +4,8 @@ set -euo pipefail
 task=$1
 shift
 export PFT_PROJECT_ROOT="$PWD"
-export PFT_ENV_DIR="${PFT_ENV_DIR:-/scratch/hm2991/conda/envs/cv-repa-alignment}"
-export PFT_REFERENCE_RESULTS="${PFT_REFERENCE_RESULTS:-/scratch/hm2991/torch-imagenet-alignment-669ccde/results/torch}"
+export PFT_ENV_DIR="${PFT_ENV_DIR:-/scratch/$USER/conda/envs/cv-repa-alignment}"
+export PFT_REFERENCE_RESULTS="${PFT_REFERENCE_RESULTS:-/scratch/$USER/torch-imagenet-alignment-669ccde/results/torch}"
 source hpc/torch/paths.sh
 pft_set_cache_env
 pft_make_cache_dirs

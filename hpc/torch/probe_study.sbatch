@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=repa_study
-#SBATCH --account=torch_pr_111_tandon_advanced
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=12
@@ -14,7 +13,7 @@
 set -euo pipefail
 export PFT_PROJECT_ROOT="${SLURM_SUBMIT_DIR:?Submit from repo root}"
 cd "$PFT_PROJECT_ROOT"
-export PFT_ENV_DIR="${PFT_ENV_DIR:-/scratch/hm2991/conda/envs/cv-repa-alignment}"
+export PFT_ENV_DIR="${PFT_ENV_DIR:-/scratch/$USER/conda/envs/cv-repa-alignment}"
 source hpc/torch/paths.sh
 pft_set_cache_env
 pft_make_cache_dirs
@@ -22,7 +21,7 @@ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 export MPLCONFIGDIR="$XDG_CACHE_HOME/matplotlib"
 mkdir -p "$MPLCONFIGDIR"
 export IMAGENET_TRAIN_DIR=/imagenet/train IMAGENET_VAL_DIR=/imagenet/val
-export PFT_REFERENCE_RESULTS="${PFT_REFERENCE_RESULTS:-/scratch/hm2991/torch-imagenet-alignment-669ccde/results/torch}"
+export PFT_REFERENCE_RESULTS="${PFT_REFERENCE_RESULTS:-/scratch/$USER/torch-imagenet-alignment-669ccde/results/torch}"
 out="results/probe-study-${SLURM_JOB_ID:?}"
 overlay=/projects/work/public/ml-datasets/imagenet
 image=${PFT_IMAGENET_IMAGE:-/share/apps/images/ubuntu-24.04.3.sif}

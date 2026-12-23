@@ -3,9 +3,9 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 export PFT_PROJECT_ROOT="$PWD"
-export PFT_REFERENCE_RESULTS="${PFT_REFERENCE_RESULTS:-/scratch/hm2991/torch-imagenet-alignment-669ccde/results/torch}"
+export PFT_REFERENCE_RESULTS="${PFT_REFERENCE_RESULTS:-/scratch/$USER/torch-imagenet-alignment-669ccde/results/torch}"
 export PFT_REFERENCE_ARRAY="${PFT_REFERENCE_ARRAY:-25881870}"
-export PFT_ENV_DIR="${PFT_ENV_DIR:-/scratch/hm2991/conda/envs/cv-repa-alignment}"
+export PFT_ENV_DIR="${PFT_ENV_DIR:-/scratch/$USER/conda/envs/cv-repa-alignment}"
 mkdir -p hpc/logs
 for experiment in imnet-pft-b-repa imnet-pft-b-repa-hard imnet-pft-b-repa-random; do
   report="$PFT_REFERENCE_RESULTS/alignment-$PFT_REFERENCE_ARRAY-train-$experiment/suite.json"

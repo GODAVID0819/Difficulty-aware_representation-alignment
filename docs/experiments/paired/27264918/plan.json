@@ -1,0 +1,114 @@
+{
+  "seed": 1002025,
+  "smoke": false,
+  "code": "2c11382c6e89d79363e701f4234929979e629309abd187d27951534dcb51bd7b",
+  "torch": "2.8.0+cu128",
+  "through50": [
+    "hard4",
+    "dual_low",
+    "dual_uniform",
+    "uniform4",
+    "low_fast30",
+    "fast30"
+  ],
+  "through100": [
+    "hard4",
+    "dual_low",
+    "dual_uniform",
+    "uniform4"
+  ],
+  "steps": [
+    20000,
+    50000,
+    100000
+  ],
+  "weights": "EMA",
+  "validation_seed": 2025,
+  "fid_images": 10000,
+  "nfe": 50,
+  "primary": "50k: dual_low minus hard4, average paired difference over seeds",
+  "controls": [
+    "dual_low minus dual_uniform",
+    "low_fast30 minus fast30"
+  ],
+  "coefficients": {
+    "20000": {
+      "hard4": [
+        0.5,
+        0.0
+      ],
+      "dual_low": [
+        0.5,
+        0.25
+      ],
+      "dual_uniform": [
+        0.5,
+        0.25
+      ],
+      "uniform4": [
+        0.5,
+        0.0
+      ],
+      "low_fast30": [
+        0.0,
+        0.5
+      ],
+      "fast30": [
+        0.0,
+        0.5
+      ]
+    },
+    "25000": {
+      "hard4": [
+        0.5,
+        0.0
+      ],
+      "dual_low": [
+        0.5,
+        0.125
+      ],
+      "dual_uniform": [
+        0.5,
+        0.125
+      ],
+      "uniform4": [
+        0.5,
+        0.0
+      ],
+      "low_fast30": [
+        0.0,
+        0.25
+      ],
+      "fast30": [
+        0.0,
+        0.25
+      ]
+    },
+    "30000": {
+      "hard4": [
+        0.5,
+        0.0
+      ],
+      "dual_low": [
+        0.5,
+        0.0
+      ],
+      "dual_uniform": [
+        0.5,
+        0.0
+      ],
+      "uniform4": [
+        0.5,
+        0.0
+      ],
+      "low_fast30": [
+        0.0,
+        0.0
+      ],
+      "fast30": [
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

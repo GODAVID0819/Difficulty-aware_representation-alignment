@@ -1,56 +1,27 @@
-# 全量 ImageNet-1K 对齐实验与局部诊断
+# Does restricting alignment to hard patches help?
 
-Torch 数组 `25881870` 的三个 PFT-B 模型均从头训练 100,000 次更新。训练集含 1,281,167 张图，分辨率 256×256，训练种子 2025，有效 batch 64。三组使用同一个冻结的 DINOv2-B 教师，在第 4 层对齐，系数均为 0.5。前 1,000 步全量对齐，此后 Hard 和 Random 分别在最难或随机选出的 64 个位置上取平均，Uniform 始终在全部 256 个位置上取平均。所有位置参与去噪训练。
+Torch array 25881870 trained PFT-B from scratch for 100k steps on 1,281,167 ImageNet images. All arms used batch 64, a frozen DINOv2-B teacher at block 4, coefficient 0.5 and a full-grid 1k warmup. Then Hard25 and Random25 averaged over 64 of 256 patches. Uniform continued on all positions. Every patch contributed to the velocity loss.
 
-## 生成质量
+## Evaluation
 
-三组使用同一份固定的 10,000 张验证图，每类 10 张，采样 50 步，Inception 使用 FP32。EMA 每万步评估，Current 在终点评估。FID 越低越好。
+The shared reference contains ten images per class. Each EMA checkpoint used 50 sampling steps and FP32 Inception. The last checkpoint also evaluated online weights.
 
-| 100k 终点 | EMA FID-10K | Current FID-10K |
+| Coverage | EMA FID-10K | Current FID-10K |
 |---|---:|---:|
 | Uniform | **71.101** | **76.897** |
-| Random25% | 71.560 | 76.990 |
-| Hard25% | 71.629 | 79.756 |
+| Random25 | 71.560 | 76.990 |
+| Hard25 | 71.629 | 79.756 |
 
-Hard 相比 Random 在 50k 和 60k 的 EMA FID 分别低 0.869、1.208；到 100k 则高 0.069，Current 高 2.766。Uniform 在两项终点指标上均最低。本轮为单个训练种子，差值是观察值，稳定性仍需独立种子验证。[完整精度终点](fid_final.csv) · [逐阶段曲线数据](fid_curves.csv)
+Hard25 led at 10k, 20k, 50k and 60k. Uniform led at every evaluation from 70k through 100k. These checkpoints share a training trajectory. [Full precision](fid_final.csv) · [All checkpoints](fid_curves.csv)
 
-## 每万步的 EMA FID-10K
+## Fixed regions
 
-每行比较相同训练预算，每行最低值加粗。EMA 使用训练权重的指数移动平均，Current 使用该步的即时权重。只有 100k 终点同时评估了两套权重。
+Job 25999021 used Uniform EMA to rank the hardest quarter, middle half and easiest quarter per image. Models saw the same noisy latent, teacher features and target velocity. The following MSEs pool the actual patch counts from four noise bins.
 
-| 参数更新次数 | Hard25% | Random25% | Uniform |
-|---:|---:|---:|---:|
-| 10,000 | **324.532** | 329.396 | 330.024 |
-| 20,000 | **239.094** | 239.147 | 239.833 |
-| 30,000 | 164.669 | 163.894 | **163.657** |
-| 40,000 | 126.292 | **126.029** | 126.252 |
-| 50,000 | **104.900** | 105.769 | 105.343 |
-| 60,000 | **92.869** | 94.077 | 93.698 |
-| 70,000 | 85.413 | 85.467 | **85.401** |
-| 80,000 | 79.482 | 79.219 | **79.120** |
-| 90,000 | 74.864 | 74.674 | **74.323** |
-| 100,000 | 71.629 | 71.560 | **71.101** |
+| Region | Uniform | Hard25 | Random25 |
+|---|---:|---:|---:|
+| Hard | 1.073105 | 1.073103 | 1.073232 |
+| Middle | 0.701875 | 0.702126 | 0.701932 |
+| Easy | 0.358268 | 0.358417 | 0.358322 |
 
-Hard 在 10k、20k、50k 和 60k 的同预算比较中取得最低 EMA FID。以 60k 为例，Hard 比 Uniform 低 0.829，比 Random 低 1.208；从 70k 到 100k，四个检查点均由 Uniform 取得最低值。这些排名来自同一次训练轨迹，存在跨检查点相关性。
-
-左图显示实际 EMA FID，右图显示各方法的 EMA FID 减去同一步 Uniform 的 EMA FID；负值表示该方法在当步领先 Uniform。
-
-![三组 EMA FID-10K 曲线及相对 Uniform 的差值](fid-trajectory.png)
-
-## 困难位置是否更受益
-
-作业 `25999021` 使用上述三个 100k EMA 模型。每张验证图使用同一份带噪 latent、教师特征和去噪目标，由固定的 Uniform 模型选出最难 25%、中间 50%、最易 25% 的位置。按噪声系数 `1-t` 分四档，共 36 条分组记录。下表按各档实际 patch 数加权；DINO 距离为 1 减去投影特征与教师特征的余弦相似度。
-
-| 固定区域 | Uniform 去噪 MSE | Hard 去噪 MSE | Random 去噪 MSE | Uniform DINO 距离 | Hard DINO 距离 | Random DINO 距离 |
-|---|---:|---:|---:|---:|---:|---:|
-| 难区 | 1.073105 | 1.073103 | 1.073232 | 0.4361 | 0.4330 | 0.4367 |
-| 中间 | 0.701875 | 0.702126 | 0.701932 | 0.4273 | 0.4399 | 0.4280 |
-| 易区 | 0.358268 | 0.358417 | 0.358322 | 0.4120 | 0.4573 | 0.4128 |
-
-四个噪声档内，Uniform 的难区 MSE 都高于易区。集中监督使难区特征稍靠近教师、易区特征偏离教师，但三组在相同难区上的平均去噪 MSE 几乎相同。这些区域均值支持难度分数能够区分去噪误差；它们不足以说明表征距离的改变导致了终点 FID 排名。[分噪声档的原始诊断](patch-diagnostics-25999021.csv) · [按区域汇总](patch-region-summary.csv)
-
-## 运行记录和样图
-
-各组目录保存训练参数、运行状态、训练及验证清单、全部逐步指标（`metrics.csv.gz`，解压后为原始 CSV）、loss 曲线、选择器可视化，以及终点 EMA 和 Current 的生成样图。[Hard](hard/) · [Random](random/) · [Uniform](uniform/)
-
-后续加权实验分别给选中和其余位置施加相对 Uniform 的 1.75 倍和 0.75 倍系数，并保留匹配的随机加权对照。两组 GPU 验收已通过，正式数组为 `25999023`；本次归档覆盖此前完成的三组训练及局部诊断。
+The ranking predicts error, while a policy concentrating alignment on those patches leaves a larger teacher distance on easy positions (0.4573 versus 0.4120). See [all regions](patch-region-summary.csv), [the noise-bin data](patch-diagnostics-25999021.csv), [the weighted follow-up](../torch-weighted-probes/README.md) and [the training procedure](../../../hpc/torch/ALIGNMENT.md).

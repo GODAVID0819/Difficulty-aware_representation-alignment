@@ -226,7 +226,7 @@ def run(args, out):
     source = None
     prior = None
     if early:
-        source = Path(os.environ.get('DEPTH_SOURCE','/scratch/hm2991/repa-depth/results/repa-depth-26997680'))
+        source = Path(os.environ.get('DEPTH_SOURCE', Path('/scratch') / os.environ.get('USER', Path.home().name) / 'repa-depth/results/repa-depth-26997680'))
         prior = json.loads(PRIOR.read_text())
         if hashlib.sha256(json.dumps(ids,sort_keys=True).encode()).hexdigest() != prior['indices_sha256']:
             raise ValueError('Historical FID cohort differs')

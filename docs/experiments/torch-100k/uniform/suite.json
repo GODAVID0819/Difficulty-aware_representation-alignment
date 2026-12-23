@@ -3,7 +3,7 @@
   "job_id": "25881870",
   "settings": {
     "cluster": "torch",
-    "project_root": "/scratch/hm2991/torch-imagenet-alignment-669ccde",
+    "project_root": "/scratch/$USER/torch-imagenet-alignment-669ccde",
     "experiments": [
       "imnet-pft-b-repa"
     ],

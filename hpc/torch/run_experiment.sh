@@ -17,7 +17,7 @@ esac
 case "$vae_source" in
   hf) vae_config=sd_ae_hf ;;
   ckpt)
-    ae_ckpt=${SD_AE_CKPT:?Set SD_AE_CKPT under /scratch/hm2991}
+    ae_ckpt=${SD_AE_CKPT:?Set SD_AE_CKPT under /scratch/$USER}
     pft_require_scratch_path "$ae_ckpt"
     test -f "$ae_ckpt"
     vae_config=sd_ae

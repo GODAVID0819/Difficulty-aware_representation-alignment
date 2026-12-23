@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # All four start fresh: never relabel old boosted-hard weights as unscaled-hard.
 #SBATCH --job-name=cv_fourway_100k
-#SBATCH --account=csci_ga_2271-2026fa
 #SBATCH --partition=c12m85-a100-1
 #SBATCH --nodes=1
 #SBATCH --ntasks=1

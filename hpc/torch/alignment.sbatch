@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=repa_alignment
-#SBATCH --account=torch_pr_111_tandon_advanced
 #SBATCH --array=0-2
 #SBATCH --nodes=1
 #SBATCH --ntasks=1

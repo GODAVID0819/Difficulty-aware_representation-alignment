@@ -1,0 +1,17 @@
+{
+  "step": 100000,
+  "seed": 1002025,
+  "smoke": false,
+  "samples": 10000,
+  "fid": {
+    "hard4": 70.10696411132812,
+    "dual_low": 69.04955291748047,
+    "dual_uniform": 69.08490753173828,
+    "uniform4": 70.0932388305664
+  },
+  "delta": {
+    "dual_low_minus_hard4": -1.0574111938476562,
+    "dual_low_minus_dual_uniform": -0.0353546142578125,
+    "dual_low_minus_uniform4": -1.0436859130859375
+  }
+}
